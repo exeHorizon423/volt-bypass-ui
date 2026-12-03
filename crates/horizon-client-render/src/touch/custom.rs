@@ -297,9 +297,7 @@ impl TouchControls {
         if started && self.custom_at(point).is_some() {
             return self.custom_update(id, point, true, false).is_some();
         }
-        if started
-            && let Some(token) = self.control_at(point).and_then(Self::inventory_token)
-        {
+        if started && let Some(token) = self.control_at(point).and_then(Self::inventory_token) {
             self.custom_fingers.insert(
                 id,
                 CustomFinger {
@@ -441,10 +439,7 @@ impl TouchControls {
                 } else {
                     let buttons = &self.settings.custom_buttons;
                     self.toggled_custom.retain(|&idx, _| {
-                        buttons
-                            .get(idx)
-                            .and_then(|b| b.drawer_parent)
-                            != Some(drawer_id)
+                        buttons.get(idx).and_then(|b| b.drawer_parent) != Some(drawer_id)
                     });
                 }
             } else if CustomButton::is_one_shot_token(&token) {
@@ -700,9 +695,23 @@ impl TouchControls {
                         let span_w = (rect[2] - 2.0 * rad).max(1.0);
                         let span_h = (rect[3] - 2.0 * rad).max(1.0);
                         b.fill(a, rect[0] + rad, rect[1] + inset, span_w, 1.0, stroke);
-                        b.fill(a, rect[0] + rad, rect[1] + rect[3] - 1.0 - inset, span_w, 1.0, stroke);
+                        b.fill(
+                            a,
+                            rect[0] + rad,
+                            rect[1] + rect[3] - 1.0 - inset,
+                            span_w,
+                            1.0,
+                            stroke,
+                        );
                         b.fill(a, rect[0] + inset, rect[1] + rad, 1.0, span_h, stroke);
-                        b.fill(a, rect[0] + rect[2] - 1.0 - inset, rect[1] + rad, 1.0, span_h, stroke);
+                        b.fill(
+                            a,
+                            rect[0] + rect[2] - 1.0 - inset,
+                            rect[1] + rad,
+                            1.0,
+                            span_h,
+                            stroke,
+                        );
                         inset += 1.0;
                     }
                 } else {

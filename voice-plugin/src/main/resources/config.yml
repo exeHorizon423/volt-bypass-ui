@@ -1,0 +1,49 @@
+# ============================================================================
+#                              V O L T   V O I C E
+# ============================================================================
+#
+#   IMPORTANT: open the UDP port below (udp.port, default 24454) in your
+#   host's panel / firewall / router.  It must be UDP, NOT TCP.
+#   Your normal Minecraft port (TCP) is not enough for voice.
+#
+#   Quick checklist:
+#     1. In your hosting panel, add a UDP port / allocation: 24454
+#     2. Players join with their VOLT launcher; voice connects by itself.
+#     3. Voice not working?  Run "/voltvoice status" and check the port above.
+#
+# ============================================================================
+
+server:
+  id: "my-server"            # a name for this server (shown in logs / future networks)
+  host: ""                   # public IP or domain players use, e.g. "play.example.com". Empty = players use the address they joined with.
+  port: 25565                # your Minecraft server's normal (TCP) port. Information only.
+
+udp:
+  port: 24454                # PUBLIC UDP port players connect to for voice. Open this in your host panel.
+  bind-address: "0.0.0.0"    # leave as is unless you know you need to change it
+  local-port: 0              # port the plugin really listens on; 0 = same as udp.port. Only differs behind port mapping (host maps public port X to local port Y).
+
+voice:
+  range: 48                  # how far (in blocks) players hear each other
+  group-also-proximity: false  # true = people in a group ALSO hear (and are heard by) players nearby. false = group members only hear their group.
+  max-packet-rate: 100       # most voice packets one player may send per second. Extra packets are ignored. 100 is fine.
+
+groups:
+  enabled: true              # false = nobody can create or join voice groups
+  max-groups: 50             # most groups that can exist at the same time
+  max-group-size: 32         # most players in one group (up to 255)
+  max-name-length: 32        # longest group name, in characters (up to 32)
+
+# Texts shown to players as pop-up messages. Translate or change them freely.
+# {max} is replaced by the number from groups.max-name-length.
+# Keep each text short: anything over 64 bytes is cut off.
+messages:
+  groups-disabled: "Groups are disabled on this server."
+  invalid-group-name: "Invalid group name."
+  group-name-too-long: "Group name is too long (max {max} characters)."
+  password-too-long: "Password is too long (max 32 characters)."
+  group-exists: "A group with that name already exists."
+  too-many-groups: "The server has reached its limit of groups."
+  group-not-found: "Group not found."
+  wrong-password: "Wrong password"
+  group-full: "That group is full."

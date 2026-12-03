@@ -4,10 +4,26 @@ use std::{fs, io, path::Path};
 
 /// Exact source bundles whose code is compiled into the current Android APK.
 pub const BUNDLED: &[(&str, &str, &str)] = &[
-    ("zoom", "2.0.0", "49fa2d7d635225c53304fbf1477606c0677eb23d94dac75b730f6c3ba065f127"),
-    ("fps_overlay", "2.0.0", "bedb670e2490ce8239906c86eabd3a0c131ef5037b2937607231bdbdba38c171"),
-    ("keystrokes", "2.0.0", "bed34d2f8049e92c52cd7c91c0c4c8c9d165faaf0183500cf4021d9e04783a7d"),
-    ("minimap", "2.0.0", "6f5dbca0699562b088a04b3f5abdc1b7faf8da51257a96da0a4ed639c6644ed9"),
+    (
+        "zoom",
+        "2.0.0",
+        "49fa2d7d635225c53304fbf1477606c0677eb23d94dac75b730f6c3ba065f127",
+    ),
+    (
+        "fps_overlay",
+        "2.0.0",
+        "bedb670e2490ce8239906c86eabd3a0c131ef5037b2937607231bdbdba38c171",
+    ),
+    (
+        "keystrokes",
+        "2.0.0",
+        "bed34d2f8049e92c52cd7c91c0c4c8c9d165faaf0183500cf4021d9e04783a7d",
+    ),
+    (
+        "minimap",
+        "2.0.0",
+        "6f5dbca0699562b088a04b3f5abdc1b7faf8da51257a96da0a4ed639c6644ed9",
+    ),
 ];
 
 /// Official registry mods woven into the engine library at APK build time
@@ -56,25 +72,35 @@ pub const WOVEN: &[(&str, &str)] = &[
 ];
 
 pub fn is_bundled(id: &str, version: &str, sha256: &str) -> bool {
-    BUNDLED.iter().any(|&(i, v, h)| (id, version, sha256) == (i, v, h))
+    BUNDLED
+        .iter()
+        .any(|&(i, v, h)| (id, version, sha256) == (i, v, h))
 }
-pub fn supports(id: &str) -> bool { BUNDLED.iter().any(|&(i, _, _)| i == id) }
+pub fn supports(id: &str) -> bool {
+    BUNDLED.iter().any(|&(i, _, _)| i == id)
+}
 fn marker(home: &Path, id: &str) -> Option<std::path::PathBuf> {
     let (id, version, _) = BUNDLED.iter().find(|&&(i, _, _)| i == id)?;
-    Some(home.join(super::mod_list::NATIVE_DIR).join(format!("volt-bundled-{id}-{version}.installed")))
+    Some(
+        home.join(super::mod_list::NATIVE_DIR)
+            .join(format!("volt-bundled-{id}-{version}.installed")),
+    )
 }
 /// The marker belongs to this profile and exact bundled implementation.
 pub fn installed(home: &Path, id: &str) -> bool {
     marker(home, id).is_some_and(|p| p.is_file())
 }
-pub fn zoom_installed(home: &Path) -> bool { installed(home, "zoom") }
+pub fn zoom_installed(home: &Path) -> bool {
+    installed(home, "zoom")
+}
 pub fn set_zoom_installed(home: &Path, install: bool) -> io::Result<()> {
     set_installed(home, "zoom", install)
 }
 
 /// Installs or removes only a compiled-in mod. User settings are retained.
 pub fn set_installed(home: &Path, id: &str, install: bool) -> io::Result<()> {
-    let marker = marker(home, id).ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "unknown bundled mod"))?;
+    let marker = marker(home, id)
+        .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "unknown bundled mod"))?;
     let dir = marker.parent().expect("marker has a parent");
     if !install {
         return match fs::remove_file(marker) {
@@ -94,7 +120,10 @@ pub fn set_installed(home: &Path, id: &str, install: bool) -> io::Result<()> {
     };
     let mut updated = String::new();
     for line in old.lines() {
-        if line.split_once(':').is_some_and(|(k, _)| k.trim().strip_prefix("mod.") == Some(id)) {
+        if line
+            .split_once(':')
+            .is_some_and(|(k, _)| k.trim().strip_prefix("mod.") == Some(id))
+        {
             continue;
         }
         updated.push_str(line);
@@ -130,8 +159,11 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("volt-bundled-zoom-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
-        fs::write(dir.join(super::super::mod_list::FILE),
-            "mod.other:true\nunknown:keep me\nmod.zoom:false\nkey.zoom.zoom:key.keyboard.x\n").unwrap();
+        fs::write(
+            dir.join(super::super::mod_list::FILE),
+            "mod.other:true\nunknown:keep me\nmod.zoom:false\nkey.zoom.zoom:key.keyboard.x\n",
+        )
+        .unwrap();
         assert!(!zoom_installed(&dir));
         set_zoom_installed(&dir, true).unwrap();
         assert!(zoom_installed(&dir));
@@ -140,8 +172,16 @@ mod tests {
         assert!(!installed(&dir, "minimap"));
         assert!(set_installed(&dir, "../escape", true).is_err());
         let list = super::super::mod_list::ModList::load(&dir);
-        assert!(fs::read_to_string(dir.join(super::super::mod_list::FILE)).unwrap().contains("unknown:keep me"));
-        assert!(list.enabled.contains("other") && list.enabled.contains("zoom") && list.enabled.contains("fps_overlay"));
+        assert!(
+            fs::read_to_string(dir.join(super::super::mod_list::FILE))
+                .unwrap()
+                .contains("unknown:keep me")
+        );
+        assert!(
+            list.enabled.contains("other")
+                && list.enabled.contains("zoom")
+                && list.enabled.contains("fps_overlay")
+        );
         assert!(!list.disabled.contains("zoom"));
         assert_eq!(list.keys["zoom"]["zoom"], "key.keyboard.x");
         set_zoom_installed(&dir, false).unwrap();

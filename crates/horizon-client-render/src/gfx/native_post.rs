@@ -94,8 +94,16 @@ impl FrameMotion {
         for i in 0..2 {
             toward(&mut self.eye_light_smooth[i], inputs.eye_light[i], 2.0);
         }
-        toward(&mut self.in_water, f32::from(u8::from(inputs.eye_in == 1)), 0.25);
-        toward(&mut self.in_lava, f32::from(u8::from(inputs.eye_in == 2)), 0.25);
+        toward(
+            &mut self.in_water,
+            f32::from(u8::from(inputs.eye_in == 1)),
+            0.25,
+        );
+        toward(
+            &mut self.in_lava,
+            f32::from(u8::from(inputs.eye_in == 2)),
+            0.25,
+        );
         inputs.wetness = self.wetness;
         inputs.eye_light_smooth = self.eye_light_smooth;
         inputs.in_water = self.in_water;

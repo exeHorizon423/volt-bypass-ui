@@ -225,10 +225,10 @@ pub(crate) static FLAGS_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
 #[cfg(test)]
 mod tests {
+    use super::FLAGS_LOCK;
     use super::*;
     use std::collections::{HashMap, HashSet};
     use std::path::Path;
-    use super::FLAGS_LOCK;
 
     #[test]
     fn every_effect_spawns_clearly_visible_particles() {

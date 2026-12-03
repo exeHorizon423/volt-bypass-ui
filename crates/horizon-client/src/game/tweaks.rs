@@ -241,8 +241,7 @@ impl Game<'_> {
             .mod_catalog
             .is_on(horizon_client::volt_mods::VoltModId::ItemScroller)
             && self.settings.extras.mod_catalog.item_scroller_wheel;
-        let wheel_on =
-            (self.settings.extras.mouse_tweaks_wheel && self.tweaks_on()) || scroller_on;
+        let wheel_on = (self.settings.extras.mouse_tweaks_wheel && self.tweaks_on()) || scroller_on;
         if !wheel_on || !self.tweaks_menu_eligible() || self.carried.is_some() {
             return false;
         }

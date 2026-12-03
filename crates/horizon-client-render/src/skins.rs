@@ -352,8 +352,10 @@ pub fn resolve_ely_profile_by_name(name: &str) -> Option<ResolvedProfile> {
     if encoded_name.is_empty() {
         return None;
     }
-    let body = http_get(&format!("https://skinsystem.ely.by/textures/{encoded_name}"))
-        .or_else(|| http_get(&format!("http://skinsystem.ely.by/textures/{encoded_name}")))?;
+    let body = http_get(&format!(
+        "https://skinsystem.ely.by/textures/{encoded_name}"
+    ))
+    .or_else(|| http_get(&format!("http://skinsystem.ely.by/textures/{encoded_name}")))?;
     let tex_obj: serde_json::Value = serde_json::from_slice(&body).ok()?;
     if !tex_obj.is_object() || tex_obj.as_object().is_none_or(|o| o.is_empty()) {
         return None;
@@ -587,7 +589,12 @@ pub fn process_cape(width: u32, height: u32, rgba: &[u8]) -> Option<Vec<u8>> {
             // 1px left & right thickness edges
             let left_s = ((1 + fy) * 64 + 1) * 4;
             let right_s = ((1 + fy) * 64 + 10) * 4;
-            let left_px = [img[left_s], img[left_s + 1], img[left_s + 2], img[left_s + 3]];
+            let left_px = [
+                img[left_s],
+                img[left_s + 1],
+                img[left_s + 2],
+                img[left_s + 3],
+            ];
             let right_px = [
                 img[right_s],
                 img[right_s + 1],

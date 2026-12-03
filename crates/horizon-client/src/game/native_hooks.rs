@@ -1603,8 +1603,7 @@ impl Game<'_> {
         if COSMETIC_MODS.contains(&mod_id) && self.settings.extras.mod_lag_shield {
             return false;
         }
-        self.settings.mods.enabled.contains(mod_id)
-            && !self.settings.mods.disabled.contains(mod_id)
+        self.settings.mods.enabled.contains(mod_id) && !self.settings.mods.disabled.contains(mod_id)
     }
     /// Sets a block in the current authoritative level through `Level.setBlock`.
     /// Returns false for another dimension, an invalid state, or no change.

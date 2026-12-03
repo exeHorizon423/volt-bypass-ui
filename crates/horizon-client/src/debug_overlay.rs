@@ -350,7 +350,13 @@ pub fn draw_styled(
                 0xB418_1110,
             ));
             if align_left {
-                out.push(fill(left - 3, top - 1, left - 1, top + LINE_HEIGHT - 1, *bar));
+                out.push(fill(
+                    left - 3,
+                    top - 1,
+                    left - 1,
+                    top + LINE_HEIGHT - 1,
+                    *bar,
+                ));
             } else {
                 out.push(fill(
                     left + w + 1,

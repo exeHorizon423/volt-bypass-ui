@@ -4,8 +4,7 @@ use horizon_client::discord_presence::{self as presence, Dimension, Play, Status
 
 /// Whether the last published status was in a world, for the Tier-1
 /// webhook's started/stopped embeds.
-static WEBHOOK_IN_WORLD: std::sync::atomic::AtomicBool =
-    std::sync::atomic::AtomicBool::new(false);
+static WEBHOOK_IN_WORLD: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 impl Game<'_> {
     /// Each frame: only a change reaches the presence thread.
@@ -13,8 +12,7 @@ impl Game<'_> {
         let status = self.discord_status();
         if horizon_client::discord_webhook::configured() {
             let in_world = matches!(status, Status::World { .. });
-            let was = WEBHOOK_IN_WORLD
-                .swap(in_world, std::sync::atomic::Ordering::Relaxed);
+            let was = WEBHOOK_IN_WORLD.swap(in_world, std::sync::atomic::Ordering::Relaxed);
             if in_world != was {
                 horizon_client::discord_webhook::post(
                     &self.options.player_name(),

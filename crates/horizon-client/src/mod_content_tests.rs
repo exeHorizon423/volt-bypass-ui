@@ -1479,11 +1479,23 @@ fn climate_entry_strips_keys_and_quantizes() {
     assert!(q.contains("\"coordinates\":[[5000,15000],[0,0]"), "{q}");
     assert!(q.contains("\"offset\":2500,\"biome\":\"ruby:cove\""), "{q}");
     // No climate keys: registers only, placed by nothing.
-    assert!(ClimateEntry::take("ruby:x", r#"{"temperature":0.8}"#).unwrap().is_none());
+    assert!(
+        ClimateEntry::take("ruby:x", r#"{"temperature":0.8}"#)
+            .unwrap()
+            .is_none()
+    );
     // Out-of-range and inverted ranges are refused, not clamped silently.
-    assert!(ClimateEntry::take("ruby:x", r#"{"horizon:climate":{"temperature":[2.0,1.0]}}"#).is_err());
+    assert!(
+        ClimateEntry::take("ruby:x", r#"{"horizon:climate":{"temperature":[2.0,1.0]}}"#).is_err()
+    );
     assert!(ClimateEntry::take("ruby:x", r#"{"horizon:climate":{"temperature":9.0}}"#).is_err());
-    assert!(ClimateEntry::take("ruby:x", r#"{"horizon:dimension":"minecraft:the_end","horizon:climate":{}}"#).is_err());
+    assert!(
+        ClimateEntry::take(
+            "ruby:x",
+            r#"{"horizon:dimension":"minecraft:the_end","horizon:climate":{}}"#
+        )
+        .is_err()
+    );
 }
 
 /// The real `biomes_unseen.hmod` (MIT, Biomes Unseen Contributors; the
@@ -1625,7 +1637,10 @@ fn biomes_unseen_hmod_ships_textures_models_lang_and_creative_entries() {
             .strip_prefix("data/biomes_unseen/horizon/item/")
             .and_then(|p| p.strip_suffix(".json"))
         {
-            items.insert(p.to_owned(), read(file)["template"].as_str().unwrap().to_owned());
+            items.insert(
+                p.to_owned(),
+                read(file)["template"].as_str().unwrap().to_owned(),
+            );
         }
     }
     assert_eq!((blocks.len(), items.len()), (176, 29));
@@ -1666,12 +1681,10 @@ fn biomes_unseen_hmod_ships_textures_models_lang_and_creative_entries() {
             let Some(model) = models.get(&id) else {
                 return false; // A vanilla model carries no mod texture.
             };
-            if model["textures"]
-                .as_object()
-                .is_some_and(|t| t.values().any(|v| {
-                    v.as_str().is_some_and(|s| !s.starts_with('#'))
-                }))
-            {
+            if model["textures"].as_object().is_some_and(|t| {
+                t.values()
+                    .any(|v| v.as_str().is_some_and(|s| !s.starts_with('#')))
+            }) {
                 return true;
             }
             match model["parent"].as_str() {
@@ -1691,7 +1704,12 @@ fn biomes_unseen_hmod_ships_textures_models_lang_and_creative_entries() {
                 }
             }
         };
-        for v in d["variants"].as_object().into_iter().flatten().map(|(_, v)| v) {
+        for v in d["variants"]
+            .as_object()
+            .into_iter()
+            .flatten()
+            .map(|(_, v)| v)
+        {
             entries(v, &mut out);
         }
         for p in d["multipart"].as_array().into_iter().flatten() {
@@ -1707,7 +1725,10 @@ fn biomes_unseen_hmod_ships_textures_models_lang_and_creative_entries() {
         assert!(!refs.is_empty(), "{block}: blockstate names no model");
         for m in refs {
             assert!(models.contains_key(&m), "{block}: model {m} missing");
-            assert!(textured(m.clone()), "{block}: model {m} resolves to no texture");
+            assert!(
+                textured(m.clone()),
+                "{block}: model {m} resolves to no texture"
+            );
         }
         assert!(
             lang[format!("block.biomes_unseen.{block}")].is_string(),
@@ -1739,8 +1760,14 @@ fn biomes_unseen_hmod_ships_textures_models_lang_and_creative_entries() {
         let d = read(&file);
         ClientItem::from_json(&d.to_string()).unwrap_or_else(|e| panic!("{id}: {e}"));
         let model = d["model"]["model"].as_str().unwrap().to_owned();
-        assert!(models.contains_key(&model), "{id}: definition model {model} missing");
-        assert!(textured(model.clone()), "{id}: definition model {model} untextured");
+        assert!(
+            models.contains_key(&model),
+            "{id}: definition model {model} missing"
+        );
+        assert!(
+            textured(model.clone()),
+            "{id}: definition model {model} untextured"
+        );
         definitions += 1;
     }
     println!(
@@ -1770,12 +1797,19 @@ fn biomes_unseen_hmod_ships_textures_models_lang_and_creative_entries() {
     let warnings = append_creative(&mut doc, &bearing);
     assert_eq!(warnings, Vec::<String>::new());
     for (t, want_arrays) in [(0usize, false), (2, true)] {
-        let Some(J::Arr(tabs)) = doc.get_mut("tabs") else { panic!("no tabs") };
+        let Some(J::Arr(tabs)) = doc.get_mut("tabs") else {
+            panic!("no tabs")
+        };
         let tab = &tabs[t];
-        let Some(J::Arr(stacks)) = tab.get("items") else { panic!("no items") };
+        let Some(J::Arr(stacks)) = tab.get("items") else {
+            panic!("no items")
+        };
         let ids: Vec<&str> = stacks
             .iter()
-            .map(|v| match v { J::Str(s) => s.as_str(), _ => "" })
+            .map(|v| match v {
+                J::Str(s) => s.as_str(),
+                _ => "",
+            })
             .collect();
         for (id, _) in &bearing {
             assert_eq!(
@@ -1786,14 +1820,21 @@ fn biomes_unseen_hmod_ships_textures_models_lang_and_creative_entries() {
         }
         if want_arrays {
             for key in ["lines", "tags"] {
-                let Some(J::Arr(a)) = tab.get(key) else { panic!("no {key}") };
+                let Some(J::Arr(a)) = tab.get(key) else {
+                    panic!("no {key}")
+                };
                 assert_eq!(a.len(), ids.len(), "{key} aligned");
             }
         }
-        let Some(J::Arr(only)) = tab.get("permissions_only") else { panic!() };
+        let Some(J::Arr(only)) = tab.get("permissions_only") else {
+            panic!()
+        };
         let J::Num(n) = &only[0] else { panic!() };
         let moved = n.as_u64().unwrap() as usize;
-        assert_eq!(ids[moved], "minecraft:command_block", "tab {t}: operator index follows its item");
+        assert_eq!(
+            ids[moved], "minecraft:command_block",
+            "tab {t}: operator index follows its item"
+        );
     }
     println!(
         "creative inventory: {} Biomes Unseen item(s) join the category and search tabs",
@@ -1836,8 +1877,7 @@ fn biomes_unseen_full_root_runtime() {
         id: package.manifest.id.clone(),
         content: Content::read(&path, &package.manifest).unwrap(),
     };
-    let scratch =
-        std::env::temp_dir().join(format!("volt-biomes-full-{}", std::process::id()));
+    let scratch = std::env::temp_dir().join(format!("volt-biomes-full-{}", std::process::id()));
     let _ = fs::remove_dir_all(&scratch);
     let root = resource_root(&base, std::slice::from_ref(&m), &scratch).unwrap();
     assert_ne!(root, base, "the overlay must be built");
@@ -1858,10 +1898,13 @@ fn biomes_unseen_full_root_runtime() {
     assert!(assets.registry.len() > vanilla.registry.len());
 
     // 2. /give: the item registry report resolves mod item ids to network ids.
-    let ids =
-        horizon_protocol::registry::Builtin::load(&root.join("registries.json")).unwrap();
+    let ids = horizon_protocol::registry::Builtin::load(&root.join("registries.json")).unwrap();
     let items = ids.get("minecraft:item").unwrap();
-    for id in ["biomes_unseen:cherry_planks", "biomes_unseen:tanzanite", "biomes_unseen:fir_door"] {
+    for id in [
+        "biomes_unseen:cherry_planks",
+        "biomes_unseen:tanzanite",
+        "biomes_unseen:fir_door",
+    ] {
         assert!(items.id(id).is_some(), "{id} missing from /give's registry");
     }
 
@@ -1877,7 +1920,9 @@ fn biomes_unseen_full_root_runtime() {
         serde_json::from_str(&fs::read_to_string(root.join("worldgen/presets.json")).unwrap())
             .unwrap();
     for (preset, want) in [("minecraft:overworld", 39), ("minecraft:nether", 5)] {
-        let table = presets[preset].as_str().unwrap_or_else(|| panic!("{preset} table missing"));
+        let table = presets[preset]
+            .as_str()
+            .unwrap_or_else(|| panic!("{preset} table missing"));
         let source = MultiNoiseBiomeSource::from_quantized_json(table).unwrap();
         let mut found: Vec<&str> = source
             .parameters()
@@ -1899,7 +1944,9 @@ fn biomes_unseen_full_root_runtime() {
     let creative = creative_count(&root, &m.content.namespaces);
     assert_eq!(creative, 193, "creative export");
     println!("full root creative: {creative} Biomes Unseen item(s) in the export");
-    println!("full root runtime: resource_root, registry, /give ids, GeneratorData and creative all verified over the real prepared root");
+    println!(
+        "full root runtime: resource_root, registry, /give ids, GeneratorData and creative all verified over the real prepared root"
+    );
     let _ = fs::remove_dir_all(&scratch);
 }
 
@@ -1958,7 +2005,10 @@ fn subtle_effects_burst_in_the_live_animate_tick() {
             })
         })
         .expect("a lit, dry campfire state exists");
-    assert!(tables.is_lit_campfire(campfire.0), "the chosen campfire state ticks particles");
+    assert!(
+        tables.is_lit_campfire(campfire.0),
+        "the chosen campfire state ticks particles"
+    );
     let air = registry.default_state("minecraft:air").unwrap();
     let mut world = World::new(air, 1);
     for cx in -2..=2 {
@@ -2027,8 +2077,7 @@ fn subtle_effects_burst_in_the_live_animate_tick() {
             animate_tick(&tables, &mut engine, &ctx, [8, 70, 8]);
         }
         let got = engine.requested.take().unwrap();
-        let count =
-            |ty: ParticleType| got.iter().filter(|(o, _, _)| o.ty == ty).count();
+        let count = |ty: ParticleType| got.iter().filter(|(o, _, _)| o.ty == ty).count();
         (
             count(ParticleType::SmallFlame),
             count(ParticleType::Dust),
@@ -2042,11 +2091,17 @@ fn subtle_effects_burst_in_the_live_animate_tick() {
     // glowstone makes nothing. So every counted spark/dust mote is ours.
     assert_eq!(off_small, 0, "vanilla spawns no small-flame sparks here");
     assert_eq!(off_dust, 0, "vanilla spawns no glowing dust");
-    assert!(off_flame > 100, "the torches do burn in vanilla: {off_flame}");
+    assert!(
+        off_flame > 100,
+        "the torches do burn in vanilla: {off_flame}"
+    );
     // On: the bursts are unmissable - hundreds of sparks and motes in a
     // 1.5-second window - and the campfires add ember flames over vanilla.
     assert!(on_small > 300, "torch spark bursts at runtime: {on_small}");
-    assert!(on_dust > 150, "glowstone dust shimmer at runtime: {on_dust}");
+    assert!(
+        on_dust > 150,
+        "glowstone dust shimmer at runtime: {on_dust}"
+    );
     assert!(
         on_flame > off_flame + 50,
         "campfire embers add flames: {on_flame} vs {off_flame}"
@@ -2071,8 +2126,7 @@ fn biomes_unseen_android_shaped_root_places_biomes() {
     let Some(base) = prepared() else {
         panic!("no prepared root: run tools/android_prepare.py first");
     };
-    let scratch =
-        std::env::temp_dir().join(format!("volt-biomes-android-{}", std::process::id()));
+    let scratch = std::env::temp_dir().join(format!("volt-biomes-android-{}", std::process::id()));
     let _ = fs::remove_dir_all(&scratch);
     // An Android-shaped copy: the real root minus the quantized tables.
     // (Links for the bulk, so the copy is cheap; the test only needs the
@@ -2095,8 +2149,10 @@ fn biomes_unseen_android_shaped_root_places_biomes() {
         )
         .unwrap();
     }
-    assert!(android_base.join("worldgen/biome_parameters").exists(),
-        "the prepared root ships no biome_parameters reports; the Android shape cannot be reproduced");
+    assert!(
+        android_base.join("worldgen/biome_parameters").exists(),
+        "the prepared root ships no biome_parameters reports; the Android shape cannot be reproduced"
+    );
     assert!(!android_base.join("worldgen/presets.json").exists());
 
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("testdata/biomes_unseen.hmod");
@@ -2105,7 +2161,12 @@ fn biomes_unseen_android_shaped_root_places_biomes() {
         id: package.manifest.id.clone(),
         content: Content::read(&path, &package.manifest).unwrap(),
     };
-    let root = resource_root(&android_base, std::slice::from_ref(&m), &scratch.join("cache")).unwrap();
+    let root = resource_root(
+        &android_base,
+        std::slice::from_ref(&m),
+        &scratch.join("cache"),
+    )
+    .unwrap();
     assert_ne!(root, android_base);
     let presets: serde_json::Value =
         serde_json::from_str(&fs::read_to_string(root.join("worldgen/presets.json")).unwrap())

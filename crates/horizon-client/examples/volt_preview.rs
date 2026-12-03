@@ -7,17 +7,51 @@ use horizon_client::hud::{HudAtlas, HudBatch, HudVertex};
 use horizon_client::ui_theme::{Ui, color::hex, reset_atlas};
 use horizon_client::volt_world::{self as world, HomeView, PlayState, Scene};
 
-fn raster(atlas: &[u8], aw: u32, ah: u32, tri: &[HudVertex], scale: f32, out: &mut [u8], w: u32, h: u32) {
-    let p: Vec<[f32; 2]> = tri.iter().map(|v| [v.pos[0] * scale, v.pos[1] * scale]).collect();
-    let edge = |a: [f32; 2], b: [f32; 2], x: f32, y: f32| (b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]);
+fn raster(
+    atlas: &[u8],
+    aw: u32,
+    ah: u32,
+    tri: &[HudVertex],
+    scale: f32,
+    out: &mut [u8],
+    w: u32,
+    h: u32,
+) {
+    let p: Vec<[f32; 2]> = tri
+        .iter()
+        .map(|v| [v.pos[0] * scale, v.pos[1] * scale])
+        .collect();
+    let edge = |a: [f32; 2], b: [f32; 2], x: f32, y: f32| {
+        (b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0])
+    };
     let area = edge(p[0], p[1], p[2][0], p[2][1]);
     if area == 0.0 {
         return;
     }
-    let min_x = p.iter().map(|v| v[0]).fold(f32::MAX, f32::min).floor().max(0.0) as u32;
-    let max_x = p.iter().map(|v| v[0]).fold(f32::MIN, f32::max).ceil().min(w as f32) as u32;
-    let min_y = p.iter().map(|v| v[1]).fold(f32::MAX, f32::min).floor().max(0.0) as u32;
-    let max_y = p.iter().map(|v| v[1]).fold(f32::MIN, f32::max).ceil().min(h as f32) as u32;
+    let min_x = p
+        .iter()
+        .map(|v| v[0])
+        .fold(f32::MAX, f32::min)
+        .floor()
+        .max(0.0) as u32;
+    let max_x = p
+        .iter()
+        .map(|v| v[0])
+        .fold(f32::MIN, f32::max)
+        .ceil()
+        .min(w as f32) as u32;
+    let min_y = p
+        .iter()
+        .map(|v| v[1])
+        .fold(f32::MAX, f32::min)
+        .floor()
+        .max(0.0) as u32;
+    let max_y = p
+        .iter()
+        .map(|v| v[1])
+        .fold(f32::MIN, f32::max)
+        .ceil()
+        .min(h as f32) as u32;
     let color = tri[0].color.to_le_bytes();
     for y in min_y..max_y {
         for x in min_x..max_x {
@@ -48,13 +82,25 @@ fn raster(atlas: &[u8], aw: u32, ah: u32, tri: &[HudVertex], scale: f32, out: &m
 
 fn render(path: &str, size: [u32; 2], play: PlayState) {
     reset_atlas();
-    let mut atlas = HudAtlas::build(std::path::Path::new("/nonexistent/volt-preview")).expect("atlas");
+    let mut atlas =
+        HudAtlas::build(std::path::Path::new("/nonexistent/volt-preview")).expect("atlas");
     let mut batch = HudBatch::new(size);
     let scale = batch.scale;
     {
         let mut ui = Ui::mobile(&atlas, &mut batch, (0.0, 0.0));
         let (w, h) = (ui.w, ui.h);
-        world::draw_scene(&mut ui, w, h, 3.0, Scene { night: true, gate: true, accent: world::VIOLET, shade: 0 });
+        world::draw_scene(
+            &mut ui,
+            w,
+            h,
+            3.0,
+            Scene {
+                night: true,
+                gate: true,
+                accent: world::VIOLET,
+                shade: 0,
+            },
+        );
         ui.blocky = true;
         let view = HomeView {
             player: "Steve",
@@ -93,18 +139,43 @@ fn render(path: &str, size: [u32; 2], play: PlayState) {
     let [w, h] = size;
     let mut out = vec![0u8; (w * h * 4) as usize];
     for tri in batch.vertices.chunks_exact(3) {
-        raster(&atlas.pixels, atlas.width, atlas.height, tri, scale, &mut out, w, h);
+        raster(
+            &atlas.pixels,
+            atlas.width,
+            atlas.height,
+            tri,
+            scale,
+            &mut out,
+            w,
+            h,
+        );
     }
     let file = std::io::BufWriter::new(std::fs::File::create(path).expect("create png"));
     let mut encoder = png::Encoder::new(file, w, h);
     encoder.set_color(png::ColorType::Rgba);
     encoder.set_depth(png::BitDepth::Eight);
-    encoder.write_header().expect("png header").write_image_data(&out).expect("png data");
+    encoder
+        .write_header()
+        .expect("png header")
+        .write_image_data(&out)
+        .expect("png data");
 }
 
 fn main() {
     let dir = std::env::args().nth(1).unwrap_or_else(|| ".".to_owned());
-    render(&format!("{dir}/volt-home-landscape.png"), [2400, 1080], PlayState::Ready);
-    render(&format!("{dir}/volt-home-installing.png"), [1600, 720], PlayState::Installing(0.45));
-    render(&format!("{dir}/volt-home-portrait.png"), [1080, 2400], PlayState::Download);
+    render(
+        &format!("{dir}/volt-home-landscape.png"),
+        [2400, 1080],
+        PlayState::Ready,
+    );
+    render(
+        &format!("{dir}/volt-home-installing.png"),
+        [1600, 720],
+        PlayState::Installing(0.45),
+    );
+    render(
+        &format!("{dir}/volt-home-portrait.png"),
+        [1080, 2400],
+        PlayState::Download,
+    );
 }

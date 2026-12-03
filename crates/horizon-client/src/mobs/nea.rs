@@ -142,14 +142,7 @@ pub fn apply(m: &Mob, s: &anim::State, p: &mut anim::Poses) {
 
 /// The pose math itself: pure in its inputs, `p` is vanilla's finished
 /// humanoid pose. Angles are radians in `[3]`/`[4]`/`[5]` of each part.
-pub fn apply_to(
-    p: &mut anim::Poses,
-    age: f32,
-    partial: f32,
-    swing: f32,
-    m: &Subject,
-    f: Flags,
-) {
+pub fn apply_to(p: &mut anim::Poses, age: f32, partial: f32, swing: f32, m: &Subject, f: Flags) {
     let head_pitch = p.get("head")[3];
     let head_yaw = p.get("head")[4];
 
@@ -178,7 +171,10 @@ pub fn apply_to(
 
     // 2. Maps: held up in front of the chest, breathing gently. Two arms
     //    when the map is alone or mirrored, one otherwise.
-    if f.maps && swing <= 0.0 && m.using_item_ticks <= 0 && (m.main_hand_is_map || m.off_hand_is_map)
+    if f.maps
+        && swing <= 0.0
+        && m.using_item_ticks <= 0
+        && (m.main_hand_is_map || m.off_hand_is_map)
     {
         let breathe = (age * 0.08).sin() * 0.025;
         let two_handed = (m.main_hand_is_map && (m.off_hand_empty || m.off_hand_is_map))

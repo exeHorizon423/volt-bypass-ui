@@ -434,6 +434,15 @@ pub fn install_apk(path: &str) -> bool {
     .unwrap_or(false)
 }
 
+/// Asks for the microphone (`HorizonActivity.requestMicrophone`).
+pub fn request_microphone() -> bool {
+    with_context(|env, activity| {
+        env.call_method(activity, "requestMicrophone", "()V", &[])?;
+        Ok(true)
+    })
+    .unwrap_or(false)
+}
+
 /// Brings the launcher back to the front (after signing in through the
 /// browser, the player should land on the filled-in account, not hunt for the
 /// app in Recents).

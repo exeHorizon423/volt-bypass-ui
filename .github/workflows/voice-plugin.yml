@@ -1,0 +1,42 @@
+name: voice-plugin
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "voice-plugin/**"
+      - ".github/workflows/voice-plugin.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: voice-plugin
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.2.1"
+      - name: Build and test
+        run: gradle --no-daemon build
+      - name: Upload plugin jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: VoltVoice-plugin
+          path: voice-plugin/build/libs/VoltVoice-*.jar
+          if-no-files-found: error
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: VoltVoice-test-report
+          path: voice-plugin/build/reports/tests/test
+          if-no-files-found: ignore

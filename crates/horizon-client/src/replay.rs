@@ -79,7 +79,13 @@ fn clip(s: &str, limit: usize) -> &[u8] {
     &s.as_bytes()[..end]
 }
 
-fn write_header(file: &mut File, created: u64, uuid: u128, name: &str, server: &str) -> std::io::Result<()> {
+fn write_header(
+    file: &mut File,
+    created: u64,
+    uuid: u128,
+    name: &str,
+    server: &str,
+) -> std::io::Result<()> {
     let mut head = Vec::with_capacity(64);
     head.extend_from_slice(MAGIC);
     head.extend_from_slice(&0u32.to_le_bytes()); // duration, patched on finish
@@ -350,7 +356,13 @@ impl Recorder {
     /// Opens the file and starts capturing. With `armed` false the clock
     /// stays frozen at 0:00 until `resume` (the on-screen button's Start):
     /// everything before plays back as the opening state of the recording.
-    pub fn create(dir: &Path, server: &str, name: &str, uuid: u128, armed: bool) -> Option<Arc<Recorder>> {
+    pub fn create(
+        dir: &Path,
+        server: &str,
+        name: &str,
+        uuid: u128,
+        armed: bool,
+    ) -> Option<Arc<Recorder>> {
         std::fs::create_dir_all(dir).ok()?;
         let created = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
@@ -358,7 +370,13 @@ impl Recorder {
             .as_secs();
         let label: String = server
             .chars()
-            .map(|c| if c.is_ascii_alphanumeric() || c == '.' || c == '-' { c } else { '_' })
+            .map(|c| {
+                if c.is_ascii_alphanumeric() || c == '.' || c == '-' {
+                    c
+                } else {
+                    '_'
+                }
+            })
             .take(48)
             .collect();
         let path = dir.join(format!("{label}-{created}.vrpl"));
@@ -436,7 +454,9 @@ impl Recorder {
     /// whose clock never ran (armed by the on-screen button, Start never
     /// pressed) is deleted: there is nothing in it to watch.
     pub fn finish(&self) {
-        let Some(active) = self.inner.lock().unwrap().take() else { return };
+        let Some(active) = self.inner.lock().unwrap().take() else {
+            return;
+        };
         let (path, duration) = (active.path.clone(), active.now_ms().max(active.last_ms));
         if !active.armed {
             drop(active.out);
@@ -573,7 +593,10 @@ mod tests {
         assert_eq!(listed[0].server, "play.example.org:25565");
         let mut feed = Feed::open(&listed[0].path).unwrap();
         let (phase, _, id, payload) = feed.next().unwrap();
-        assert_eq!((phase, id, payload.as_slice()), (PHASE_CONFIG, 5, &b"reg"[..]));
+        assert_eq!(
+            (phase, id, payload.as_slice()),
+            (PHASE_CONFIG, 5, &b"reg"[..])
+        );
         let (phase, _, id, payload) = feed.next().unwrap();
         assert_eq!((phase, id, payload.len()), (PHASE_PLAY, 44, 4));
         let (phase, _, id, payload) = feed.next().unwrap();
@@ -583,10 +606,8 @@ mod tests {
     }
     #[test]
     fn an_unstarted_manual_recording_leaves_no_file() {
-        let dir = std::env::temp_dir().join(format!(
-            "volt-replay-idle-test-{}",
-            std::process::id()
-        ));
+        let dir =
+            std::env::temp_dir().join(format!("volt-replay-idle-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         // The on-screen button armed the recorder but Start never ran:
         // the clock stays at 0:00 and finish deletes the file.

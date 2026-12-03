@@ -1100,34 +1100,63 @@ impl ClimateEntry {
         let preset = match dim.as_str() {
             "minecraft:overworld" => dim.clone(),
             "minecraft:the_nether" => "minecraft:nether".to_owned(),
-            other => return Err(format!("{id}: horizon:dimension {other:?} has no multi-noise preset").into()),
+            other => {
+                return Err(
+                    format!("{id}: horizon:dimension {other:?} has no multi-noise preset").into(),
+                );
+            }
         };
         let Some(climate) = doc.get("horizon:climate").cloned() else {
             return Ok(None);
         };
-        let num = |v: &J| match v { J::Num(n) => n.as_f64().filter(|n| n.is_finite() && (-2.0..=2.0).contains(n)), _ => None };
+        let num = |v: &J| match v {
+            J::Num(n) => n
+                .as_f64()
+                .filter(|n| n.is_finite() && (-2.0..=2.0).contains(n)),
+            _ => None,
+        };
         let mut coordinates = Vec::new();
-        for key in ["temperature", "humidity", "continentalness", "erosion", "depth", "weirdness"] {
+        for key in [
+            "temperature",
+            "humidity",
+            "continentalness",
+            "erosion",
+            "depth",
+            "weirdness",
+        ] {
             let range = match climate.get(key) {
                 Some(J::Arr(a)) if a.len() == 2 => (num(&a[0]), num(&a[1])),
                 Some(v) => (num(v), num(v)),
                 None => (Some(-2.0), Some(2.0)),
             };
             let (Some(lo), Some(hi)) = range else {
-                return Err(format!("{id}: horizon:climate.{key}: not a [min, max] pair in -2..=2").into());
+                return Err(format!(
+                    "{id}: horizon:climate.{key}: not a [min, max] pair in -2..=2"
+                )
+                .into());
             };
             if lo > hi {
                 return Err(format!("{id}: horizon:climate.{key}: min {lo} > max {hi}").into());
             }
             coordinates.push((lo, hi));
         }
-        let offset = match climate.get("offset") { Some(v) => num(v), None => Some(0.0) }
-            .ok_or_else(|| format!("{id}: horizon:climate.offset: not a number in -2..=2"))?;
+        let offset = match climate.get("offset") {
+            Some(v) => num(v),
+            None => Some(0.0),
+        }
+        .ok_or_else(|| format!("{id}: horizon:climate.offset: not a number in -2..=2"))?;
         if let J::Obj(fields) = &mut doc {
             fields.retain(|(k, _)| k != "horizon:climate" && k != "horizon:dimension");
         }
-        Ok(Some((Self { preset, biome: id.to_owned(), coordinates, offset },
-                 serde_json::to_string(&doc)?)))
+        Ok(Some((
+            Self {
+                preset,
+                biome: id.to_owned(),
+                coordinates,
+                offset,
+            },
+            serde_json::to_string(&doc)?,
+        )))
     }
     /// This entry in the quantized preset-table shape
     /// (`[{"coordinates":[[min,max];6],"offset":long,"biome":id}]`),
@@ -1136,8 +1165,15 @@ impl ClimateEntry {
     fn quantized(&self) -> J {
         let q = |v: f64| J::Num(((v as f32 * 10_000.0) as i64).into());
         J::Obj(vec![
-            ("coordinates".into(), J::Arr(self.coordinates.iter()
-                .map(|(lo, hi)| J::Arr(vec![q(*lo), q(*hi)])).collect())),
+            (
+                "coordinates".into(),
+                J::Arr(
+                    self.coordinates
+                        .iter()
+                        .map(|(lo, hi)| J::Arr(vec![q(*lo), q(*hi)]))
+                        .collect(),
+                ),
+            ),
             ("offset".into(), q(self.offset)),
             ("biome".into(), J::Str(self.biome.clone())),
         ])
@@ -1215,7 +1251,12 @@ fn append_creative(doc: &mut J, entries: &[(String, String)]) -> Vec<String> {
             for (k, (_, from)) in entries.iter().enumerate() {
                 if from == id {
                     slots.push(Err(k));
-                    (if search { &mut in_search } else { &mut in_category }).insert(k);
+                    (if search {
+                        &mut in_search
+                    } else {
+                        &mut in_category
+                    })
+                    .insert(k);
                 }
             }
         }
@@ -1705,8 +1746,13 @@ pub fn build(base: &Path, mods: &[ContentMod], out: &Path) -> Result<Vec<String>
                     match Addition::read(bundle, &text).map_err(|e| format!("{file}: {e}"))? {
                         Some(addition) => additions.entry(bundle).or_default().push(addition),
                         None if bundle == "worldgen/biomes.json" => {
-                            match ClimateEntry::take(&id, &text).map_err(|e| format!("{file}: {e}"))? {
-                                Some((entry, stripped)) => { climates.push(entry); entries.push((id, stripped)); }
+                            match ClimateEntry::take(&id, &text)
+                                .map_err(|e| format!("{file}: {e}"))?
+                            {
+                                Some((entry, stripped)) => {
+                                    climates.push(entry);
+                                    entries.push((id, stripped));
+                                }
                                 None => entries.push((id, text)),
                             }
                         }
@@ -1831,7 +1877,9 @@ pub fn build(base: &Path, mods: &[ContentMod], out: &Path) -> Result<Vec<String>
                 base.join("worldgen/biome_parameters"),
                 base.join("biome-parameters"),
             ] {
-                let Ok(read) = fs::read_dir(&dir) else { continue };
+                let Ok(read) = fs::read_dir(&dir) else {
+                    continue;
+                };
                 let mut reports: Vec<std::path::PathBuf> =
                     read.flatten().map(|e| e.path()).collect();
                 reports.sort();
@@ -1858,7 +1906,9 @@ pub fn build(base: &Path, mods: &[ContentMod], out: &Path) -> Result<Vec<String>
             doc
         };
         let mut by_preset: BTreeMap<&str, Vec<&ClimateEntry>> = BTreeMap::new();
-        for entry in &climates { by_preset.entry(&entry.preset).or_default().push(entry); }
+        for entry in &climates {
+            by_preset.entry(&entry.preset).or_default().push(entry);
+        }
         let mut patched = false;
         for (preset, entries) in by_preset {
             let Some(J::Str(text)) = doc.get(preset) else {
@@ -2043,18 +2093,18 @@ pub fn placed_biomes(root: &Path, namespaces: &[String]) -> Vec<(String, usize)>
     };
     let mut out = Vec::new();
     for (preset, table) in map {
-        let Some(table) = table.as_str() else { continue };
+        let Some(table) = table.as_str() else {
+            continue;
+        };
         let Ok(serde_json::Value::Array(entries)) = serde_json::from_str(table) else {
             continue;
         };
         let n = entries
             .iter()
             .filter(|e| {
-                e["biome"].as_str().is_some_and(|b| {
-                    namespaces
-                        .iter()
-                        .any(|ns| b.starts_with(&format!("{ns}:")))
-                })
+                e["biome"]
+                    .as_str()
+                    .is_some_and(|b| namespaces.iter().any(|ns| b.starts_with(&format!("{ns}:"))))
             })
             .count();
         if n > 0 {

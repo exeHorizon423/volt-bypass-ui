@@ -785,7 +785,12 @@ impl Game<'_> {
                     0xFFA0_A0A0
                 };
                 let tw = HudBatch::text_width(atlas, &label);
-                let right = px as f32 + if cfg.better_ping_show_bars { -2.0 } else { 10.0 };
+                let right = px as f32
+                    + if cfg.better_ping_show_bars {
+                        -2.0
+                    } else {
+                        10.0
+                    };
                 batch.text(atlas, &label, right - tw, py as f32, col, true);
             }
         }

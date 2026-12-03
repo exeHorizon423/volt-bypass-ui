@@ -59,14 +59,26 @@ impl VoltTab {
 
     pub const fn about(self) -> &'static str {
         match self {
-            Self::Boost => "Resolution Scaler (25%..=200%), Volt Boost FPS profiles (LOD kept OFF) & Vulkan culling.",
-            Self::Visuals => "Volt Shaders gateway, Connected Glass, Better Grass, 3D Items, Fullbright & Dynamic Lights.",
-            Self::Shaders => "Native WGSL Volt Shaders (Potato..Custom, Moving Vegetation, BSL & Complementary lighting).",
-            Self::HudQol => "PvP HUDs, Zoomify, Freelook, Viewmodel customization, Sound Physics & Mod Menu.",
+            Self::Boost => {
+                "Resolution Scaler (25%..=200%), Volt Boost FPS profiles (LOD kept OFF) & Vulkan culling."
+            }
+            Self::Visuals => {
+                "Volt Shaders gateway, Connected Glass, Better Grass, 3D Items, Fullbright & Dynamic Lights."
+            }
+            Self::Shaders => {
+                "Native WGSL Volt Shaders (Potato..Custom, Moving Vegetation, BSL & Complementary lighting)."
+            }
+            Self::HudQol => {
+                "PvP HUDs, Zoomify, Freelook, Viewmodel customization, Sound Physics & Mod Menu."
+            }
             Self::ChatVoice => "Chat Heads, timestamps, quick-chat bar & spam compaction.",
             Self::Maps => "Xaero's Minimap, Xaero's World Map & 3D world waypoints.",
-            Self::Controls => "Controls Studio presets (Pojav, Zalith, FCL, PvP Claw), touch layout & gamepads.",
-            Self::Extras => "Mod Menu (51 native Rust mods), Shader Packs, Video Settings, inventory & system tools.",
+            Self::Controls => {
+                "Controls Studio presets (Pojav, Zalith, FCL, PvP Claw), touch layout & gamepads."
+            }
+            Self::Extras => {
+                "Mod Menu (51 native Rust mods), Shader Packs, Video Settings, inventory & system tools."
+            }
         }
     }
 }
@@ -193,10 +205,7 @@ fn tab_groups(s: &Settings) -> Vec<(VoltTab, Vec<(&'static str, Vec<VoltEntry>)>
         ),
         (
             "Vulkan FPS Engine+",
-            BOOST_PLUS_ITEMS
-                .iter()
-                .map(|&a| e_volt(a, Saves))
-                .collect(),
+            BOOST_PLUS_ITEMS.iter().map(|&a| e_volt(a, Saves)).collect(),
         ),
         (
             "Performance Mods (Live Sync)",
@@ -371,10 +380,18 @@ fn tab_groups(s: &Settings) -> Vec<(VoltTab, Vec<(&'static str, Vec<VoltEntry>)>
                     e_ext(ExtraItem::VoltShaderBloom, Medium),
                     e_ext(ExtraItem::VoltShaderSunRays, Medium),
                     e_ext(ExtraItem::VoltShaderVignette, None),
-                    e_opt(Opt::VoltShaderVibrance, None, "Smart color boost preserving skin and sky tones."),
+                    e_opt(
+                        Opt::VoltShaderVibrance,
+                        None,
+                        "Smart color boost preserving skin and sky tones.",
+                    ),
                     e_opt(Opt::VoltShaderSaturation, None, "Global color saturation."),
                     e_opt(Opt::VoltShaderContrast, None, "Midtone contrast curve."),
-                    e_opt(Opt::VoltShaderExposure, None, "Overall shader brightness exposure."),
+                    e_opt(
+                        Opt::VoltShaderExposure,
+                        None,
+                        "Overall shader brightness exposure.",
+                    ),
                     e_opt(Opt::VoltShaderWarmth, None, "Color temperature balance."),
                 ],
             ),
@@ -382,30 +399,28 @@ fn tab_groups(s: &Settings) -> Vec<(VoltTab, Vec<(&'static str, Vec<VoltEntry>)>
     };
 
     // 4. HUD & QoL
-    let mut hud_groups = vec![
-        (
-            "Built-in Mod Menu & PvP HUDs",
-            vec![
-                VoltEntry {
-                    kind: VoltRowKind::OpenModMenu,
-                    cost: None,
-                    desc: "Open the full Split-Pane Mod Menu to browse, search and toggle all 51 native Rust mods.",
-                },
-                e_mod(VoltModId::InventoryHudPlus, Low),
-                e_mod(VoltModId::ArmorHud, None),
-                e_mod(VoltModId::StatusEffectTimer, None),
-                e_mod(VoltModId::KeystrokesHud, None),
-                e_mod(VoltModId::CpsDisplay, None),
-                e_mod(VoltModId::PingDisplay, None),
-                e_mod(VoltModId::FpsDisplay, None),
-                e_mod(VoltModId::CoordinatesHud, None),
-                e_mod(VoltModId::DurabilityDisplay, None),
-                e_mod(VoltModId::CustomCrosshair, None),
-                e_mod(VoltModId::DynamicCrosshair, None),
-                e_mod(VoltModId::BetterF3, None),
-            ],
-        ),
-    ];
+    let mut hud_groups = vec![(
+        "Built-in Mod Menu & PvP HUDs",
+        vec![
+            VoltEntry {
+                kind: VoltRowKind::OpenModMenu,
+                cost: None,
+                desc: "Open the full Split-Pane Mod Menu to browse, search and toggle all 51 native Rust mods.",
+            },
+            e_mod(VoltModId::InventoryHudPlus, Low),
+            e_mod(VoltModId::ArmorHud, None),
+            e_mod(VoltModId::StatusEffectTimer, None),
+            e_mod(VoltModId::KeystrokesHud, None),
+            e_mod(VoltModId::CpsDisplay, None),
+            e_mod(VoltModId::PingDisplay, None),
+            e_mod(VoltModId::FpsDisplay, None),
+            e_mod(VoltModId::CoordinatesHud, None),
+            e_mod(VoltModId::DurabilityDisplay, None),
+            e_mod(VoltModId::CustomCrosshair, None),
+            e_mod(VoltModId::DynamicCrosshair, None),
+            e_mod(VoltModId::BetterF3, None),
+        ],
+    )];
     for &(sec_name, acts) in QOL_SECTIONS {
         hud_groups.push((sec_name, acts.iter().map(|&a| e_volt(a, Low)).collect()));
     }
@@ -416,7 +431,10 @@ fn tab_groups(s: &Settings) -> Vec<(VoltTab, Vec<(&'static str, Vec<VoltEntry>)>
     // 5. CHAT & VOICE
     let mut chat_groups = vec![(
         "Chat Mods",
-        vec![e_mod(VoltModId::ChatHeads, None), e_mod(VoltModId::BetterPingDisplay, None)],
+        vec![
+            e_mod(VoltModId::ChatHeads, None),
+            e_mod(VoltModId::BetterPingDisplay, None),
+        ],
     )];
     for &(sec_name, acts) in CHAT_SECTIONS {
         chat_groups.push((sec_name, acts.iter().map(|&a| e_volt(a, Low)).collect()));
@@ -461,7 +479,11 @@ fn tab_groups(s: &Settings) -> Vec<(VoltTab, Vec<(&'static str, Vec<VoltEntry>)>
             "One-tap mobile HUD layout presets: Pojav, Zalith, FCL, PvP Claw & Volt Default.",
         ),
         e_opt(Opt::TouchMode, None, "Touch aiming & interaction scheme."),
-        e_opt(Opt::TouchSensitivity, None, "Touch camera look sensitivity for both axes together."),
+        e_opt(
+            Opt::TouchSensitivity,
+            None,
+            "Touch camera look sensitivity for both axes together.",
+        ),
         e_opt(
             Opt::TouchSensitivityHorizontal,
             None,
@@ -472,14 +494,46 @@ fn tab_groups(s: &Settings) -> Vec<(VoltTab, Vec<(&'static str, Vec<VoltEntry>)>
             None,
             "Up/down camera sensitivity on its own. Raise it to look up and down faster without changing horizontal aim.",
         ),
-        e_opt(Opt::TouchButtonScale, None, "Scale of on-screen touch action buttons."),
-        e_opt(Opt::TouchCircleSize, None, "Size of the touch interaction circle."),
-        e_opt(Opt::TouchAnalog, None, "Smooth 360-degree analog joystick movement."),
-        e_opt(Opt::TouchOffhand, None, "Show quick offhand swap button on touch HUD."),
-        e_opt(Opt::TouchShield, None, "Show dedicated Shield guard button on touch HUD."),
-        e_opt(Opt::TouchSprintButton, None, "Show dedicated Sprint button on touch HUD."),
-        e_opt(Opt::TouchSprintToggle, None, "Latch Sprint on tap instead of holding."),
-        e_opt(Opt::AndroidGyroscope, None, "Precision gyroscope motion aiming on Android."),
+        e_opt(
+            Opt::TouchButtonScale,
+            None,
+            "Scale of on-screen touch action buttons.",
+        ),
+        e_opt(
+            Opt::TouchCircleSize,
+            None,
+            "Size of the touch interaction circle.",
+        ),
+        e_opt(
+            Opt::TouchAnalog,
+            None,
+            "Smooth 360-degree analog joystick movement.",
+        ),
+        e_opt(
+            Opt::TouchOffhand,
+            None,
+            "Show quick offhand swap button on touch HUD.",
+        ),
+        e_opt(
+            Opt::TouchShield,
+            None,
+            "Show dedicated Shield guard button on touch HUD.",
+        ),
+        e_opt(
+            Opt::TouchSprintButton,
+            None,
+            "Show dedicated Sprint button on touch HUD.",
+        ),
+        e_opt(
+            Opt::TouchSprintToggle,
+            None,
+            "Latch Sprint on tap instead of holding.",
+        ),
+        e_opt(
+            Opt::AndroidGyroscope,
+            None,
+            "Precision gyroscope motion aiming on Android.",
+        ),
         e_opt(Opt::AndroidGyroSensitivity, None, "Gyroscope aiming speed."),
     ];
     if cfg!(target_os = "android") {
@@ -500,8 +554,16 @@ fn tab_groups(s: &Settings) -> Vec<(VoltTab, Vec<(&'static str, Vec<VoltEntry>)>
                     desc: "Configure controller button bindings.",
                 },
                 e_opt(Opt::PadEnabled, None, "Enable gamepad / controller input."),
-                e_opt(Opt::PadLookSensitivity, None, "Controller right-stick look speed."),
-                e_opt(Opt::PadVibration, None, "Controller haptic rumble feedback."),
+                e_opt(
+                    Opt::PadLookSensitivity,
+                    None,
+                    "Controller right-stick look speed.",
+                ),
+                e_opt(
+                    Opt::PadVibration,
+                    None,
+                    "Controller haptic rumble feedback.",
+                ),
                 e_opt(Opt::PadMoveDeadzone, None, "Left stick inner deadzone."),
                 e_opt(Opt::PadLookDeadzone, None, "Right stick inner deadzone."),
             ],
@@ -581,7 +643,11 @@ fn opt_fallback_caption(opt: Opt) -> Option<&'static str> {
     })
 }
 
-fn entry_parts(kind: VoltRowKind, s: &Settings, binding: Option<&'static str>) -> (String, Option<String>) {
+fn entry_parts(
+    kind: VoltRowKind,
+    s: &Settings,
+    binding: Option<&'static str>,
+) -> (String, Option<String>) {
     match kind {
         VoltRowKind::Opt(opt) => {
             let lbl = opt.label(s).plain();
@@ -596,9 +662,7 @@ fn entry_parts(kind: VoltRowKind, s: &Settings, binding: Option<&'static str>) -
                 }
                 None => {
                     let clean = if lbl.contains('.') {
-                        opt_fallback_caption(opt)
-                            .map(str::to_owned)
-                            .unwrap_or(lbl)
+                        opt_fallback_caption(opt).map(str::to_owned).unwrap_or(lbl)
                     } else {
                         lbl
                     };
@@ -850,7 +914,9 @@ impl VoltSettingsUi {
         // Fit all 8 tabs cleanly between the search bar and Undo/Done even at 240p GUI height
         let start_y = cols.side_y + 44.0;
         let avail = (cols.button(1)[1] - 4.0 - start_y).max(96.0);
-        let step = (avail / VoltTab::ALL.len() as f32).clamp(12.0, 17.0).floor();
+        let step = (avail / VoltTab::ALL.len() as f32)
+            .clamp(12.0, 17.0)
+            .floor();
         let th = (step - 1.0).clamp(11.0, 15.0);
         [cols.side_x, start_y + i as f32 * step, style::CONTROL_W, th]
     }
@@ -1123,7 +1189,17 @@ impl VoltSettingsUi {
             if hov || dragging_this || (focused && described.is_none()) {
                 described = Some(entry);
             }
-            self.draw_row(batch, atlas, s, &cols, entry, y, hov, focused, dragging_this);
+            self.draw_row(
+                batch,
+                atlas,
+                s,
+                &cols,
+                entry,
+                y,
+                hov,
+                focused,
+                dragging_this,
+            );
         }
 
         if lines.is_empty() {
@@ -1164,7 +1240,13 @@ impl VoltSettingsUi {
         // Bottom-left Undo + Done
         let done_rect = cols.button(0);
         let done_lbl = Text::literal(lang::get("gui.done"));
-        let done_hov = ui::hovered(cursor, done_rect[0], done_rect[1], done_rect[2], done_rect[3]);
+        let done_hov = ui::hovered(
+            cursor,
+            done_rect[0],
+            done_rect[1],
+            done_rect[2],
+            done_rect[3],
+        );
         crate::widgets::record(&done_lbl.plain(), done_rect, true);
         crate::widgets::target(done_rect);
         style::button(batch, atlas, done_rect, &done_lbl, (done_hov, true, true));
@@ -1172,8 +1254,13 @@ impl VoltSettingsUi {
         if self.changed {
             let undo_rect = cols.button(1);
             let undo_lbl = Text::literal(lang::get("Undo"));
-            let undo_hov =
-                ui::hovered(cursor, undo_rect[0], undo_rect[1], undo_rect[2], undo_rect[3]);
+            let undo_hov = ui::hovered(
+                cursor,
+                undo_rect[0],
+                undo_rect[1],
+                undo_rect[2],
+                undo_rect[3],
+            );
             crate::widgets::record(&undo_lbl.plain(), undo_rect, true);
             crate::widgets::target(undo_rect);
             style::undo_button(batch, atlas, undo_rect, &undo_lbl, undo_hov);
@@ -1289,7 +1376,14 @@ impl VoltSettingsUi {
             Some(entry) => {
                 let (name, _) = entry_parts(entry.kind, s, None);
                 let head = style::fit(atlas, &name, w - 120.0);
-                batch.text_styled(atlas, &Text::literal(&head), left, y + 7.0, style::WHITE, true);
+                batch.text_styled(
+                    atlas,
+                    &Text::literal(&head),
+                    left,
+                    y + 7.0,
+                    style::WHITE,
+                    true,
+                );
                 let cx = left + atlas.font.width(&head) + 8.0;
                 style::fill(
                     batch,
@@ -1432,7 +1526,10 @@ impl VoltSettingsUi {
                 vec![VoltUiAction::ButtonClick, VoltUiAction::OpenWorldMap]
             }
             VoltRowKind::OpenWaypointsManager => {
-                vec![VoltUiAction::ButtonClick, VoltUiAction::OpenWaypointsManager]
+                vec![
+                    VoltUiAction::ButtonClick,
+                    VoltUiAction::OpenWaypointsManager,
+                ]
             }
             VoltRowKind::OpenPadBinds => {
                 vec![VoltUiAction::ButtonClick, VoltUiAction::OpenPadBinds]

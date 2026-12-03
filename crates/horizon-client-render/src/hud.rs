@@ -2898,8 +2898,16 @@ mod tests {
         let uv = [[0.0; 2]; 4];
         batch.quad([[0.0; 2]; 4], uv, u32::MAX);
         let start = batch.vertices.len();
-        batch.quad_3d([[1.0, 2.0, 1.0], [2.0, 2.0, 1.0],
-            [2.0, 3.0, 1.0], [1.0, 3.0, 1.0]], uv, u32::MAX);
+        batch.quad_3d(
+            [
+                [1.0, 2.0, 1.0],
+                [2.0, 2.0, 1.0],
+                [2.0, 3.0, 1.0],
+                [1.0, 3.0, 1.0],
+            ],
+            uv,
+            u32::MAX,
+        );
         batch.depth_since(start, [1.0, 2.0, 4.0, 6.0]);
         batch.translate_since(start, 3.0, 4.0);
         assert_eq!(batch.vertices[0].pos, [0.0, 0.0]);

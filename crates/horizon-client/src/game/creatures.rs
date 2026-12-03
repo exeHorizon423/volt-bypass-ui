@@ -667,7 +667,10 @@ impl Game<'_> {
             levels.entity_ticking_at(x, z)
                 && match ring {
                     Some((r, (cx, cz))) => {
-                        (x.div_euclid(16) - cx).abs().max((z.div_euclid(16) - cz).abs()) <= r
+                        (x.div_euclid(16) - cx)
+                            .abs()
+                            .max((z.div_euclid(16) - cz).abs())
+                            <= r
                     }
                     None => true,
                 }

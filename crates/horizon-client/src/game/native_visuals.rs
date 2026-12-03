@@ -87,7 +87,10 @@ mod tests {
             .collect();
         scrub_mod_lines(&mut lines, 0);
         assert_eq!(lines.len(), LINES_PER_FRAME);
-        assert_eq!(lines[LINES_PER_FRAME - 1].start[0], (LINES_PER_FRAME - 1) as f64);
+        assert_eq!(
+            lines[LINES_PER_FRAME - 1].start[0],
+            (LINES_PER_FRAME - 1) as f64
+        );
     }
 
     #[test]

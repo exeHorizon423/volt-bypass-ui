@@ -318,6 +318,31 @@ impl Settings {
     pub fn load() -> Self {
         Self::load_from(std::path::Path::new("horizon-touch.json"))
     }
+    /// Pojav's stock `default.json` (Java Edition style), imported 1:1.
+    pub fn java_default() -> Self {
+        let bytes = include_bytes!("fixtures/pojav-default.json");
+        match super::import::import_bytes(bytes, "Java Edition Default") {
+            Ok(mut imported) => {
+                imported.settings.imported_from = Some(ImportedMeta {
+                    name: "Java Edition Default".into(),
+                    ..imported.meta
+                });
+                imported.settings
+            }
+            Err(_) => Self::default(),
+        }
+    }
+
+    /// Like `load_from`, but a profile with no saved controls starts from the
+    /// Java Edition layout instead of the Pocket Edition style stock one.
+    pub fn load_profile(path: &std::path::Path) -> Self {
+        if path.exists() {
+            Self::load_from(path)
+        } else {
+            Self::java_default()
+        }
+    }
+
     pub fn load_from(path: &std::path::Path) -> Self {
         let mut s: Self = std::fs::read(path)
             .ok()
@@ -480,6 +505,17 @@ pub fn contains([x, y, w, h]: [f32; 4], p: [f32; 2]) -> bool {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn missing_file_starts_from_the_java_edition_layout() {
+        let missing = std::path::Path::new("/nonexistent/horizon-touch.json");
+        let s = Settings::load_profile(missing);
+        assert_eq!(s.custom_buttons.len(), 16);
+        assert_eq!(
+            s.imported_from.as_ref().unwrap().name,
+            "Java Edition Default"
+        );
+    }
+
     #[test]
     fn gyro_preferences_roundtrip_and_reject_bad_values() {
         let mut s = super::Settings::default();

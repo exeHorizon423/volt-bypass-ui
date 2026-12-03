@@ -236,7 +236,11 @@ impl Game<'_> {
             self.volt_hub.status = "Finish the replay first.".to_string();
             return;
         }
-        if self.renderer.as_ref().is_some_and(|r| r.video_sink.is_some()) {
+        if self
+            .renderer
+            .as_ref()
+            .is_some_and(|r| r.video_sink.is_some())
+        {
             self.volt_hub.status = "The frame capture is already in use.".to_string();
             return;
         }
@@ -429,7 +433,11 @@ impl Game<'_> {
         let size = window.inner_size();
         let b = HudBatch::new([size.width, size.height]);
         let pad = |full: f32, m: f32| -> f32 {
-            let m = if m.is_finite() { m.clamp(0.0, 0.12) } else { 0.0 };
+            let m = if m.is_finite() {
+                m.clamp(0.0, 0.12)
+            } else {
+                0.0
+            };
             (full * b.scale * m).round() / b.scale
         };
         (
@@ -498,8 +506,7 @@ impl Game<'_> {
                 let (w, h) = self.gui_size();
                 if let Some([x, y]) = self.volt_hub.pos {
                     let s = f32::from(sizes[next]);
-                    self.volt_hub.pos =
-                        Some([x.min(w - s).max(0.0), y.min(h - s).max(0.0)]);
+                    self.volt_hub.pos = Some([x.min(w - s).max(0.0), y.min(h - s).max(0.0)]);
                 }
                 self.settings.save(&Self::options_path());
             }
@@ -535,8 +542,7 @@ impl Game<'_> {
                 {
                     self.pad.touch.controls_hidden = !self.pad.touch.controls_hidden;
                     self.volt_hub.status = if self.pad.touch.controls_hidden {
-                        "Touch controls hidden - tap the GUI button to bring them back."
-                            .to_string()
+                        "Touch controls hidden - tap the GUI button to bring them back.".to_string()
                     } else {
                         "Touch controls shown.".to_string()
                     };
@@ -610,13 +616,14 @@ impl Game<'_> {
             Act::ApplyControlPreset(i) => {
                 if let Some(entry) = self.volt_hub.presets.get(i).cloned() {
                     let root = volt_controls_root();
-                    match horizon_client::touch::import::load_preset(&root, &entry.slug)
-                        .and_then(|s| {
+                    match horizon_client::touch::import::load_preset(&root, &entry.slug).and_then(
+                        |s| {
                             horizon_client::touch::import::apply_to_profile(
                                 &volt_controls_game_home(),
                                 &s,
                             )
-                        }) {
+                        },
+                    ) {
                         Ok(()) => {
                             self.volt_apply_live_controls();
                             self.volt_hub.status = format!(
@@ -701,10 +708,7 @@ impl Game<'_> {
             return false;
         }
         let density = self.volt_studio_density();
-        let (x, y) = (
-            t.location.x as f32 / density,
-            t.location.y as f32 / density,
-        );
+        let (x, y) = (t.location.x as f32 / density, t.location.y as f32 / density);
         match t.phase {
             TouchPhase::Started => {
                 let _ = self.volt_hub.studio.pointer_down(x, y);
@@ -757,8 +761,7 @@ impl Game<'_> {
     #[cfg(target_os = "android")]
     fn volt_studio_closed(&mut self) {
         self.volt_apply_live_controls();
-        self.volt_hub.presets =
-            horizon_client::touch::import::list_presets(&volt_controls_root());
+        self.volt_hub.presets = horizon_client::touch::import::list_presets(&volt_controls_root());
     }
 
     /// The system Back inside the Studio: closes its open dialog first,
@@ -786,7 +789,7 @@ impl Game<'_> {
     /// launcher-import live-reload path in `android_poll_keyboard`.
     fn volt_apply_live_controls(&mut self) {
         let path = volt_controls_game_home().join("horizon-touch.json");
-        self.settings.touch = horizon_client::touch::Settings::load_from(&path);
+        self.settings.touch = horizon_client::touch::Settings::load_profile(&path);
         // The live touch overlay only exists on Android builds.
         #[cfg(target_os = "android")]
         {
@@ -887,7 +890,11 @@ impl Game<'_> {
             if let Some(line) = &rec_line {
                 let size = (s * 0.42).clamp(9.0, 14.0);
                 let tw = ui.measure(Face::LauncherMedium, size, line);
-                let lx = if x > tw + 12.0 { x - tw - 8.0 } else { x + s + 8.0 };
+                let lx = if x > tw + 12.0 {
+                    x - tw - 8.0
+                } else {
+                    x + s + 8.0
+                };
                 ui.text(
                     Face::LauncherMedium,
                     size,
@@ -912,7 +919,14 @@ impl Game<'_> {
             ui.rounded(0.0, 0.0, vw, head_h, 0.0, PANEL);
             ui.rounded(0.0, head_h - 1.5, vw, 1.5, 0.75, CRIMSON);
             ui.volt_logo(pad, 15.0, 28.0, 28.0);
-            ui.text(Face::LauncherMedium, 15.5, pad + 36.0, 13.0, TEXT, "V badge");
+            ui.text(
+                Face::LauncherMedium,
+                15.5,
+                pad + 36.0,
+                13.0,
+                TEXT,
+                "V badge",
+            );
             ui.text(
                 Face::LauncherRegular,
                 11.0,
@@ -956,14 +970,29 @@ impl Game<'_> {
                             can_plus: bool| {
                 ui.rounded(pad, ry, cw, row_h, 12.0, PANEL);
                 ui.border(pad, ry, cw, row_h, 12.0, 0x5A3C14DC);
-                ui.text(Face::LauncherMedium, 13.5, pad + 14.0, ry + 12.0, TEXT, label);
-                ui.text(Face::LauncherRegular, 10.5, pad + 14.0, ry + 32.0, DIM, hint);
+                ui.text(
+                    Face::LauncherMedium,
+                    13.5,
+                    pad + 14.0,
+                    ry + 12.0,
+                    TEXT,
+                    label,
+                );
+                ui.text(
+                    Face::LauncherRegular,
+                    10.5,
+                    pad + 14.0,
+                    ry + 32.0,
+                    DIM,
+                    hint,
+                );
                 let bw = 46.0;
                 let bh = 46.0;
                 let by = ry + (row_h - bh) / 2.0;
                 let px = pad + cw - bw - 10.0;
                 let mx = px - bw - 62.0;
-                for (bx, glyph, act, on) in [(mx, "-", minus, can_minus), (px, "+", plus, can_plus)] {
+                for (bx, glyph, act, on) in [(mx, "-", minus, can_minus), (px, "+", plus, can_plus)]
+                {
                     ui.rounded(bx, by, bw, bh, 10.0, if on { ROW } else { 0x33120F0C });
                     let gw = ui.measure(Face::LauncherMedium, 20.0, glyph);
                     ui.text(
@@ -1095,8 +1124,22 @@ impl Game<'_> {
                 let active = tb == tab;
                 let row_rect = [mx + 8.0, ty, sw - 12.0, 26.0];
                 if active {
-                    ui.rounded(row_rect[0], row_rect[1], row_rect[2], row_rect[3], 8.0, fade(ROW, t));
-                    ui.rounded(row_rect[0], row_rect[1] + 5.0, 3.0, 16.0, 1.5, fade(CRIMSON, t));
+                    ui.rounded(
+                        row_rect[0],
+                        row_rect[1],
+                        row_rect[2],
+                        row_rect[3],
+                        8.0,
+                        fade(ROW, t),
+                    );
+                    ui.rounded(
+                        row_rect[0],
+                        row_rect[1] + 5.0,
+                        3.0,
+                        16.0,
+                        1.5,
+                        fade(CRIMSON, t),
+                    );
                 }
                 let label = ui.fit_text(Face::LauncherMedium, 12.5, tb.label(), row_rect[2] - 18.0);
                 ui.text(
@@ -1131,14 +1174,20 @@ impl Game<'_> {
                            y: &mut f32,
                            label: &str,
                            value: &str,
-                           act: Option<Act>|
-             {
+                           act: Option<Act>| {
                 if *y + 24.0 > bottom {
                     return;
                 }
                 ui.rounded(x, *y, cw, 24.0, 8.0, fade(ROW, t));
                 let lab = ui.fit_text(Face::LauncherRegular, 13.0, label, cw * 0.62);
-                ui.text(Face::LauncherRegular, 13.0, x + 10.0, *y + 5.0, fade(TEXT, t), &lab);
+                ui.text(
+                    Face::LauncherRegular,
+                    13.0,
+                    x + 10.0,
+                    *y + 5.0,
+                    fade(TEXT, t),
+                    &lab,
+                );
                 let vw = ui.measure(Face::LauncherMedium, 13.0, value);
                 ui.text(
                     Face::LauncherMedium,
@@ -1160,7 +1209,14 @@ impl Game<'_> {
                     return;
                 }
                 let line = ui.fit_text(Face::LauncherRegular, 11.5, text, cw - 4.0);
-                ui.text(Face::LauncherRegular, 11.5, x + 4.0, *y + 2.0, fade(DIM, t), &line);
+                ui.text(
+                    Face::LauncherRegular,
+                    11.5,
+                    x + 4.0,
+                    *y + 2.0,
+                    fade(DIM, t),
+                    &line,
+                );
                 *y += 18.0;
             };
             match tab {
@@ -1239,7 +1295,10 @@ impl Game<'_> {
                     note(
                         &mut ui,
                         &mut y,
-                        &format!("~{:.0} MB/min - H.264 + AAC game audio", s.mb_per_min(screen)),
+                        &format!(
+                            "~{:.0} MB/min - H.264 + AAC game audio",
+                            s.mb_per_min(screen)
+                        ),
                     );
                 }
                 HubTab::Replay => {
@@ -1277,13 +1336,24 @@ impl Game<'_> {
                         .as_ref()
                         .map(|m| m.name.clone())
                         .unwrap_or_else(|| "Volt Default".to_string());
-                    row(&mut ui, &mut targets, &mut y, "Active layout", &active, None);
+                    row(
+                        &mut ui,
+                        &mut targets,
+                        &mut y,
+                        "Active layout",
+                        &active,
+                        None,
+                    );
                     row(
                         &mut ui,
                         &mut targets,
                         &mut y,
                         "Show touch controls",
-                        if self.touch_controls_hidden() { "OFF" } else { "ON" },
+                        if self.touch_controls_hidden() {
+                            "OFF"
+                        } else {
+                            "ON"
+                        },
                         Some(Act::ShowControls),
                     );
                     row(
@@ -1327,7 +1397,11 @@ impl Game<'_> {
                         "now",
                         Some(Act::ResetControlLayout),
                     );
-                    note(&mut ui, &mut y, "Switches apply instantly - no restart needed.");
+                    note(
+                        &mut ui,
+                        &mut y,
+                        "Switches apply instantly - no restart needed.",
+                    );
                 }
                 HubTab::Toggles => {
                     row(
@@ -1335,7 +1409,11 @@ impl Game<'_> {
                         &mut targets,
                         &mut y,
                         "FPS counter",
-                        if self.settings.extras.fps { "ON" } else { "OFF" },
+                        if self.settings.extras.fps {
+                            "ON"
+                        } else {
+                            "OFF"
+                        },
                         Some(Act::FpsCounter),
                     );
                     row(
@@ -1343,7 +1421,11 @@ impl Game<'_> {
                         &mut targets,
                         &mut y,
                         "Keystrokes",
-                        if self.settings.extras.keystrokes { "ON" } else { "OFF" },
+                        if self.settings.extras.keystrokes {
+                            "ON"
+                        } else {
+                            "OFF"
+                        },
                         Some(Act::Keystrokes),
                     );
                     row(
@@ -1384,7 +1466,14 @@ impl Game<'_> {
                         self.settings.extras.perf_hud.as_str(),
                         Some(Act::PerfHud),
                     );
-                    row(&mut ui, &mut targets, &mut y, "Purge RAM", "now", Some(Act::PurgeRam));
+                    row(
+                        &mut ui,
+                        &mut targets,
+                        &mut y,
+                        "Purge RAM",
+                        "now",
+                        Some(Act::PurgeRam),
+                    );
                     note(
                         &mut ui,
                         &mut y,
@@ -1419,7 +1508,11 @@ impl Game<'_> {
                 }
                 HubTab::Settings => {
                     let s = self.recorder_settings;
-                    note(&mut ui, &mut y, "Recordings save to the game's recordings/ folder.");
+                    note(
+                        &mut ui,
+                        &mut y,
+                        "Recordings save to the game's recordings/ folder.",
+                    );
                     note(
                         &mut ui,
                         &mut y,

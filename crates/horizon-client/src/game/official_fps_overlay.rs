@@ -78,7 +78,9 @@ thread_local! {
 }
 
 /// Clear profile-local cached settings when a game starts.
-pub fn reset() { SETTINGS.with(|s| s.set(None)); }
+pub fn reset() {
+    SETTINGS.with(|s| s.set(None));
+}
 
 /// The settings, read once through `get` (one file per key).
 pub fn settings(get: impl Fn(&str) -> Option<String>) -> Settings {

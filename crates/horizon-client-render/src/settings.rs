@@ -376,7 +376,8 @@ impl Settings {
             .map(crate::volt_features::WaypointStore::load)
             .unwrap_or_default();
         let keypad = crate::keypad::Settings::load(&path.with_file_name("horizon-keypad.json"));
-        let touch = crate::touch::Settings::load_from(&path.with_file_name("horizon-touch.json"));
+        let touch =
+            crate::touch::Settings::load_profile(&path.with_file_name("horizon-touch.json"));
         let settings = match fs::read(path) {
             Ok(bytes) => Self {
                 horizon,

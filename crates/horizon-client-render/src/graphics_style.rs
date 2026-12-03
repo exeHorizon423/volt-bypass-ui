@@ -141,7 +141,9 @@ pub fn scrollbar_thumb(top: f32, bottom: f32, content: f32, scroll: f32) -> Opti
         return None;
     }
     let max_bar = view - 6.0;
-    let bar = ((view * view) / content).clamp(24.0_f32.min(max_bar), max_bar).floor();
+    let bar = ((view * view) / content)
+        .clamp(24.0_f32.min(max_bar), max_bar)
+        .floor();
     let max_scroll = (content - view).max(1.0);
     let ratio = (scroll / max_scroll).clamp(0.0, 1.0);
     let y = top + ((view - bar) * ratio).floor();
@@ -259,7 +261,13 @@ pub fn button(
     button_styled(batch, atlas, rect, label, (hover, live, primary, false));
 }
 
-pub fn undo_button(batch: &mut HudBatch, atlas: &HudAtlas, rect: [f32; 4], label: &Text, hover: bool) {
+pub fn undo_button(
+    batch: &mut HudBatch,
+    atlas: &HudAtlas,
+    rect: [f32; 4],
+    label: &Text,
+    hover: bool,
+) {
     button_styled(batch, atlas, rect, label, (hover, true, false, true));
 }
 

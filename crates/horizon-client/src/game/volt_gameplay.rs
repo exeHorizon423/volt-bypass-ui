@@ -9,8 +9,8 @@ use horizon_client::{
     extras::Corner,
     extras_hud::Corners,
     gizmos::Line,
-    keybinds,
     hud::{HudBatch, rgba},
+    keybinds,
     text::{self, Text},
     volt_features::project_waypoint,
     volt_mods::VoltModId,
@@ -194,7 +194,13 @@ fn box_wireframe(lines: &mut Vec<Line>, min: [f64; 3], max: [f64; 3], color: u32
     }
 }
 
-fn freelook_next_active(available: bool, toggle: bool, down: bool, was_down: bool, active: bool) -> bool {
+fn freelook_next_active(
+    available: bool,
+    toggle: bool,
+    down: bool,
+    was_down: bool,
+    active: bool,
+) -> bool {
     if !available {
         false
     } else if toggle {
@@ -208,11 +214,7 @@ impl Game<'_> {
     /// Whether freelook may run at all: the mod is on and gameplay is in front.
     pub(super) fn freelook_available(&self) -> bool {
         (self.settings.extras.volt_qol.freelook_enabled
-            || self
-                .settings
-                .extras
-                .mod_catalog
-                .is_on(VoltModId::Freelook))
+            || self.settings.extras.mod_catalog.is_on(VoltModId::Freelook))
             && self.screen == Screen::Playing
             && self.title.is_none()
     }
@@ -226,7 +228,8 @@ impl Game<'_> {
     fn volt_binding_held(&self, mapping: &str) -> bool {
         let binding = self.settings.keys.get(mapping);
         keybinds::key_code(binding).is_some_and(|key| self.physical_keys.contains(&key))
-            || keybinds::mouse_button(binding).is_some_and(|button| self.physical_buttons.contains(&button))
+            || keybinds::mouse_button(binding)
+                .is_some_and(|button| self.physical_buttons.contains(&button))
     }
 
     /// Returns the native optic zoom `(factor, smooth, turn_scale)` when active.
@@ -234,8 +237,10 @@ impl Game<'_> {
         let qol = &self.settings.extras.volt_qol;
         let cat = &self.settings.extras.mod_catalog;
         if !(qol.zoom_enabled || self.settings.extras.zoom || cat.is_on(VoltModId::Zoomify))
-            || self.screen != Screen::Playing || self.title.is_some()
-            || self.screen_over_playing() || !self.focused
+            || self.screen != Screen::Playing
+            || self.title.is_some()
+            || self.screen_over_playing()
+            || !self.focused
         {
             return None;
         }
@@ -244,9 +249,18 @@ impl Game<'_> {
         } else {
             self.volt_binding_held("key.volt.zoom")
         };
-        if !active { return None; }
-        let factor = horizon_client::volt_mods::zoomify_factor(qol.zoom_fov_pct, self.extras.volt.zoom_scroll_steps);
-        let turn = if cat.zoomify_relative_sensitivity { 1.0 / factor } else { 1.0 };
+        if !active {
+            return None;
+        }
+        let factor = horizon_client::volt_mods::zoomify_factor(
+            qol.zoom_fov_pct,
+            self.extras.volt.zoom_scroll_steps,
+        );
+        let turn = if cat.zoomify_relative_sensitivity {
+            1.0 / factor
+        } else {
+            1.0
+        };
         Some((factor, qol.zoom_smooth, f64::from(turn)))
     }
 
@@ -254,7 +268,11 @@ impl Game<'_> {
     pub(super) fn volt_zoom_fov_scale(&self) -> Option<f32> {
         let state = &self.extras.volt;
         if let Some((factor, smooth, _)) = self.volt_qol_zoom() {
-            Some(if smooth { state.zoom_display_scale } else { 1.0 / factor })
+            Some(if smooth {
+                state.zoom_display_scale
+            } else {
+                1.0 / factor
+            })
         } else if state.zoom_display_scale < 1.0 {
             Some(state.zoom_display_scale)
         } else {
@@ -265,8 +283,10 @@ impl Game<'_> {
     /// While zoomed, take vertical wheel input before it changes the hotbar.
     /// Fractional touchpad events are accumulated until one full step arrives.
     pub(super) fn volt_zoom_wheel(&mut self, amount: f32) -> bool {
-        if !self.settings.extras.mod_catalog.zoomify_scroll || self.volt_qol_zoom().is_none()
-            || !amount.is_finite() || amount == 0.0
+        if !self.settings.extras.mod_catalog.zoomify_scroll
+            || self.volt_qol_zoom().is_none()
+            || !amount.is_finite()
+            || amount == 0.0
         {
             return false;
         }
@@ -274,7 +294,9 @@ impl Game<'_> {
         runtime.zoom_scroll_accum = (runtime.zoom_scroll_accum + amount).clamp(-20.0, 20.0);
         let whole = runtime.zoom_scroll_accum.trunc() as i32;
         runtime.zoom_scroll_accum -= whole as f32;
-        let (min, max) = horizon_client::volt_mods::zoomify_step_bounds(self.settings.extras.volt_qol.zoom_fov_pct);
+        let (min, max) = horizon_client::volt_mods::zoomify_step_bounds(
+            self.settings.extras.volt_qol.zoom_fov_pct,
+        );
         runtime.zoom_scroll_steps = (runtime.zoom_scroll_steps + whole).clamp(min, max);
         true
     }
@@ -293,8 +315,7 @@ impl Game<'_> {
         if !self.freelook_active() {
             return false;
         }
-        self.extras.volt.freelook_yaw =
-            (self.extras.volt.freelook_yaw + yaw).rem_euclid(360.0);
+        self.extras.volt.freelook_yaw = (self.extras.volt.freelook_yaw + yaw).rem_euclid(360.0);
         self.extras.volt.freelook_pitch =
             (self.extras.volt.freelook_pitch + pitch).clamp(-89.5, 89.5);
         true
@@ -322,13 +343,17 @@ impl Game<'_> {
 
     /// Open native mod screens from a physical key or mouse binding.
     pub(super) fn volt_mod_input(&mut self, name: &str) -> bool {
-        if name == "key.keyboard.unknown" || self.screen != Screen::Playing || self.title.is_some() {
+        if name == "key.keyboard.unknown" || self.screen != Screen::Playing || self.title.is_some()
+        {
             return false;
         }
         let cat = &self.settings.extras.mod_catalog;
-        if self.focused && !self.screen_over_playing()
+        if self.focused
+            && !self.screen_over_playing()
             && cat.zoomify_toggle
-            && (self.settings.extras.volt_qol.zoom_enabled || self.settings.extras.zoom || cat.is_on(VoltModId::Zoomify))
+            && (self.settings.extras.volt_qol.zoom_enabled
+                || self.settings.extras.zoom
+                || cat.is_on(VoltModId::Zoomify))
             && self.settings.keys.get("key.volt.zoom") == name
         {
             self.extras.volt.zoom_toggle_active = !self.extras.volt.zoom_toggle_active;
@@ -336,7 +361,11 @@ impl Game<'_> {
         }
         if self.settings.keys.get("key.volt.world_map") == name
             && (self.settings.extras.volt_qol.atlas_enabled
-                || self.settings.extras.mod_catalog.is_on(VoltModId::XaerosWorldMap))
+                || self
+                    .settings
+                    .extras
+                    .mod_catalog
+                    .is_on(VoltModId::XaerosWorldMap))
         {
             self.sync_waypoint_ui_context();
             self.open_options_at(false, horizon_client::options_ui::Page::VoltAtlas);
@@ -440,8 +469,10 @@ impl Game<'_> {
         let zoom_available = (self.settings.extras.volt_qol.zoom_enabled
             || self.settings.extras.zoom
             || self.settings.extras.mod_catalog.is_on(VoltModId::Zoomify))
-            && self.screen == Screen::Playing && self.title.is_none()
-            && !self.screen_over_playing() && self.focused;
+            && self.screen == Screen::Playing
+            && self.title.is_none()
+            && !self.screen_over_playing()
+            && self.focused;
         if !zoom_available || !self.settings.extras.mod_catalog.zoomify_toggle {
             self.extras.volt.zoom_toggle_active = false;
         }
@@ -540,11 +571,8 @@ impl Game<'_> {
                 .is_on(VoltModId::XaerosWorldMap))
             && let Some((scope, dim, pos)) = self.current_waypoint_context()
         {
-            self.ui.options.world_atlas.player_pos = [
-                pos[0] as f32 + 0.5,
-                pos[1] as f32,
-                pos[2] as f32 + 0.5,
-            ];
+            self.ui.options.world_atlas.player_pos =
+                [pos[0] as f32 + 0.5, pos[1] as f32, pos[2] as f32 + 0.5];
             self.ui.options.world_atlas.player_yaw = self.yaw;
             if self.extras.volt.atlas_scope_dim.as_ref() != Some(&(scope.clone(), dim.clone())) {
                 self.ui.options.world_atlas.tiles.clear();
@@ -699,8 +727,8 @@ impl Game<'_> {
                 let steps = (rp.cam_keys.len() * 16).clamp(24, 160) as u32;
                 let mut prev: Option<[f64; 3]> = None;
                 for i in 0..=steps {
-                    let t = first + ((u64::from(last - first) * u64::from(i)
-                        / u64::from(steps)) as u32);
+                    let t = first
+                        + ((u64::from(last - first) * u64::from(i) / u64::from(steps)) as u32);
                     if let Some((pos, _, _)) =
                         horizon_client::replay::sample_cam_path(&rp.cam_keys, t)
                     {
@@ -745,7 +773,12 @@ impl Game<'_> {
                 let wx = ax + blk.rel[0];
                 let wy = ay + blk.rel[1];
                 let wz = az + blk.rel[2];
-                let cur_name = self.res.facts().get(self.world.block(wx, wy, wz)).name.as_ref();
+                let cur_name = self
+                    .res
+                    .facts()
+                    .get(self.world.block(wx, wy, wz))
+                    .name
+                    .as_ref();
                 let cur_short = cur_name.trim_start_matches("minecraft:");
                 let color = if cur_short == blk.block_key {
                     0x9032_E678 // Placed & matching (Emerald)
@@ -864,7 +897,11 @@ impl Game<'_> {
                 );
                 let yr = f64::from(mob.head_yaw.to_radians());
                 let pr = f64::from(mob.head_pitch.to_radians());
-                let eye = [mob.position.x, mob.position.y + mob.kind.eye_height, mob.position.z];
+                let eye = [
+                    mob.position.x,
+                    mob.position.y + mob.kind.eye_height,
+                    mob.position.z,
+                ];
                 lines.push(Line {
                     start: eye,
                     end: [
@@ -929,7 +966,11 @@ impl Game<'_> {
                     .trim_start_matches("minecraft:")
                     .replace('_', " ");
                 title_str = Some(capitalize_words(&clean));
-                sub_str = format!("HP: {:.1} \u{2764}  \u{2022}  {:.1}m", mob.health * 0.5, dist);
+                sub_str = format!(
+                    "HP: {:.1} \u{2764}  \u{2022}  {:.1}m",
+                    mob.health * 0.5,
+                    dist
+                );
             } else if let Some(hit) = self.pick() {
                 let st = self.world.block(hit.pos[0], hit.pos[1], hit.pos[2]);
                 let facts = self.res.facts().get(st);
@@ -946,12 +987,8 @@ impl Game<'_> {
                 }
             }
             if let Some(title) = title_str {
-                let cw = (atlas
-                    .font
-                    .width(&title)
-                    .max(atlas.font.width(&sub_str))
-                    + 18.0)
-                    .max(124.0);
+                let cw =
+                    (atlas.font.width(&title).max(atlas.font.width(&sub_str)) + 18.0).max(124.0);
                 let cx = ((w - cw) * 0.5).floor();
                 let cy = 6.0;
                 batch.fill(atlas, cx, cy, cw, 24.0, rgba(12, 14, 22, 215));
@@ -987,7 +1024,12 @@ impl Game<'_> {
                 let wx = ax + blk.rel[0];
                 let wy = ay + blk.rel[1];
                 let wz = az + blk.rel[2];
-                let cur = self.res.facts().get(self.world.block(wx, wy, wz)).name.as_ref();
+                let cur = self
+                    .res
+                    .facts()
+                    .get(self.world.block(wx, wy, wz))
+                    .name
+                    .as_ref();
                 if cur.trim_start_matches("minecraft:") == blk.block_key {
                     done += 1;
                 } else {
@@ -1247,23 +1289,33 @@ impl Game<'_> {
             if cat.appleskin_exhaustion && self.remote.is_none() {
                 let exhausted = (p.health.food.exhaustion / 4.0).clamp(0.0, 1.0);
                 if exhausted > 0.0 {
-                    batch.fill(atlas, hx, hy + 3.0, (exhausted * 81.0).round(), 2.0, rgba(235, 90, 70, 210));
+                    batch.fill(
+                        atlas,
+                        hx,
+                        hy + 3.0,
+                        (exhausted * 81.0).round(),
+                        2.0,
+                        rgba(235, 90, 70, 210),
+                    );
                 }
             }
-            let food = self.stack_in(self.selected).and_then(|held| self.items().get(&held.item).and_then(|item| item.food))
-                .or_else(|| if cat.appleskin_offhand {
-                    self.offhand.as_ref().and_then(|held| self.items().get(&held.item).and_then(|item| item.food))
-                } else { None });
-            if cat.appleskin_food_preview && let Some((food_pts, sat_pts)) = food {
+            let food = self
+                .stack_in(self.selected)
+                .and_then(|held| self.items().get(&held.item).and_then(|item| item.food))
+                .or_else(|| {
+                    if cat.appleskin_offhand {
+                        self.offhand.as_ref().and_then(|held| {
+                            self.items().get(&held.item).and_then(|item| item.food)
+                        })
+                    } else {
+                        None
+                    }
+                });
+            if cat.appleskin_food_preview
+                && let Some((food_pts, sat_pts)) = food
+            {
                 let txt = format!("+{food_pts} Food  +{sat_pts:.1} Sat");
-                batch.text(
-                    atlas,
-                    &txt,
-                    hx,
-                    hy - 10.0,
-                    rgba(255, 232, 125, 255),
-                    true,
-                );
+                batch.text(atlas, &txt, hx, hy - 10.0, rgba(255, 232, 125, 255), true);
             }
         }
 
@@ -1346,7 +1398,14 @@ impl Game<'_> {
             let cx = w * 0.5 + ang.sin() * 34.0;
             let cy = h * 0.5 - ang.cos() * 34.0;
             let alpha = ((p.health.hurt_animation_time as u32) * 24).min(235) as u8;
-            batch.fill(atlas, cx - 5.0, cy - 5.0, 10.0, 10.0, rgba(255, 42, 64, alpha));
+            batch.fill(
+                atlas,
+                cx - 5.0,
+                cy - 5.0,
+                10.0,
+                10.0,
+                rgba(255, 42, 64, alpha),
+            );
         }
 
         // Floating Damage Popups (#16 in Volt Mods)
@@ -1451,22 +1510,8 @@ impl Game<'_> {
             let gw = cell * 9.0 + 4.0;
             let gh = cell * 3.0 + 4.0;
             let (gx, gy) = corners.place(Corner::BottomLeft, gw, gh);
-            batch.fill(
-                &self.gui.atlas,
-                gx,
-                gy,
-                gw,
-                gh,
-                rgba(10, 13, 20, bg_a),
-            );
-            batch.fill(
-                &self.gui.atlas,
-                gx,
-                gy,
-                gw,
-                1.0,
-                rgba(45, 212, 191, bg_a),
-            );
+            batch.fill(&self.gui.atlas, gx, gy, gw, gh, rgba(10, 13, 20, bg_a));
+            batch.fill(&self.gui.atlas, gx, gy, gw, 1.0, rgba(45, 212, 191, bg_a));
             for slot_idx in 9usize..36 {
                 let r = (slot_idx - 9) / 9;
                 let c = (slot_idx - 9) % 9;
@@ -1566,7 +1611,14 @@ impl Game<'_> {
         } else {
             rgba(235, 240, 250, a / 2)
         };
-        batch.fill(&self.gui.atlas, b[0] - 1.0, b[1] - 1.0, b[2] + 2.0, b[3] + 2.0, frame);
+        batch.fill(
+            &self.gui.atlas,
+            b[0] - 1.0,
+            b[1] - 1.0,
+            b[2] + 2.0,
+            b[3] + 2.0,
+            frame,
+        );
         batch.fill(&self.gui.atlas, b[0], b[1], b[2], b[3], rgba(10, 14, 22, a));
         // The state glyph in the middle: a red dot while recording (it
         // breathes), pause bars while frozen, a hollow dot while idle.
@@ -1587,11 +1639,32 @@ impl Game<'_> {
             }
             horizon_client::replay::REC_PAUSED => {
                 let bw = (g * 0.38).max(2.0);
-                batch.fill(&self.gui.atlas, cx - g * 0.5, cy - g * 0.5, bw, g, rgba(235, 240, 250, a));
-                batch.fill(&self.gui.atlas, cx + g * 0.5 - bw, cy - g * 0.5, bw, g, rgba(235, 240, 250, a));
+                batch.fill(
+                    &self.gui.atlas,
+                    cx - g * 0.5,
+                    cy - g * 0.5,
+                    bw,
+                    g,
+                    rgba(235, 240, 250, a),
+                );
+                batch.fill(
+                    &self.gui.atlas,
+                    cx + g * 0.5 - bw,
+                    cy - g * 0.5,
+                    bw,
+                    g,
+                    rgba(235, 240, 250, a),
+                );
             }
             _ => {
-                batch.fill(&self.gui.atlas, cx - g * 0.5, cy - g * 0.5, g, g, rgba(235, 80, 90, a / 2));
+                batch.fill(
+                    &self.gui.atlas,
+                    cx - g * 0.5,
+                    cy - g * 0.5,
+                    g,
+                    g,
+                    rgba(235, 80, 90, a / 2),
+                );
                 batch.fill(
                     &self.gui.atlas,
                     cx - g * 0.5 + 1.0,
@@ -1690,8 +1763,7 @@ impl Game<'_> {
     }
 
     fn replay_btn_caption(&mut self, text: &str) {
-        self.extras.volt.replay_btn_note =
-            Some((text.to_owned(), std::time::Instant::now()));
+        self.extras.volt.replay_btn_note = Some((text.to_owned(), std::time::Instant::now()));
     }
 
     /// A tapped Start / Pause / End row.
@@ -1772,7 +1844,11 @@ impl Game<'_> {
                     let dx = p.0 - t.start.0;
                     let dy = p.1 - t.start.1;
                     if t.mode == 0 && (dx.abs() >= 6.0 || dy.abs() >= 6.0) {
-                        t.mode = if t.at.elapsed().as_millis() >= 350 { 2 } else { 1 };
+                        t.mode = if t.at.elapsed().as_millis() >= 350 {
+                            2
+                        } else {
+                            1
+                        };
                     }
                     let (mode, base) = (t.mode, t.base);
                     let q = &mut self.settings.extras.volt_qol;
@@ -1791,9 +1867,7 @@ impl Game<'_> {
                 }
                 TouchPhase::Ended | TouchPhase::Cancelled => {
                     let t = self.extras.volt.replay_btn_touch.take().unwrap();
-                    if phase == TouchPhase::Ended
-                        && t.mode == 0
-                        && t.at.elapsed().as_millis() < 350
+                    if phase == TouchPhase::Ended && t.mode == 0 && t.at.elapsed().as_millis() < 350
                     {
                         // A tap: the Start / Pause / End rows.
                         self.extras.volt.replay_btn_menu = !self.extras.volt.replay_btn_menu;
@@ -1807,9 +1881,8 @@ impl Game<'_> {
                 }
             }
         }
-        let hit = |r: &[f32; 4]| {
-            p.0 >= r[0] && p.0 <= r[0] + r[2] && p.1 >= r[1] && p.1 <= r[1] + r[3]
-        };
+        let hit =
+            |r: &[f32; 4]| p.0 >= r[0] && p.0 <= r[0] + r[2] && p.1 >= r[1] && p.1 <= r[1] + r[3];
         // The open rows first; a tap elsewhere just closes them.
         if self.extras.volt.replay_btn_menu {
             let rows = self.replay_btn_menu_rects(w, h);
@@ -1863,8 +1936,9 @@ impl Game<'_> {
         let full: [&'static str; 11] = [
             "MARK", "<M", "M>", "+KF", "CLR", "PATH", "LAPSE", "MUSIC", "LOOP", "SHADER", "RENDER",
         ];
-        let compact: [&'static str; 11] =
-            ["MRK", "<M", "M>", "KF", "CLR", "PTH", "TLP", "MUS", "LP", "SHD", "REC"];
+        let compact: [&'static str; 11] = [
+            "MRK", "<M", "M>", "KF", "CLR", "PTH", "TLP", "MUS", "LP", "SHD", "REC",
+        ];
         let measure = |set: &[&'static str; 11]| -> ([f32; 11], f32) {
             let mut ws = [0.0f32; 11];
             let mut total = 0.0;
@@ -1904,27 +1978,38 @@ impl Game<'_> {
         let Some(ctl) = self.replay_control() else {
             return;
         };
-        let Some((markers, key_times, cam_path_on, music_on, loop_on, exporting, hud_age, note, stem, shader_menu)) =
-            self.remote
-                .as_ref()
-                .and_then(|r| r.replay.as_ref())
-                .map(|rp| {
-                    (
-                        rp.markers.clone(),
-                        rp.cam_keys.iter().map(|k| k.ms).collect::<Vec<_>>(),
-                        rp.cam_path,
-                        rp.music,
-                        rp.loop_play,
-                        rp.export.is_some(),
-                        rp.hud_touch.elapsed().as_secs_f32(),
-                        rp.note.clone(),
-                        rp.path
-                            .file_stem()
-                            .map(|s| s.to_string_lossy().into_owned())
-                            .unwrap_or_default(),
-                        rp.shader_menu,
-                    )
-                })
+        let Some((
+            markers,
+            key_times,
+            cam_path_on,
+            music_on,
+            loop_on,
+            exporting,
+            hud_age,
+            note,
+            stem,
+            shader_menu,
+        )) = self
+            .remote
+            .as_ref()
+            .and_then(|r| r.replay.as_ref())
+            .map(|rp| {
+                (
+                    rp.markers.clone(),
+                    rp.cam_keys.iter().map(|k| k.ms).collect::<Vec<_>>(),
+                    rp.cam_path,
+                    rp.music,
+                    rp.loop_play,
+                    rp.export.is_some(),
+                    rp.hud_touch.elapsed().as_secs_f32(),
+                    rp.note.clone(),
+                    rp.path
+                        .file_stem()
+                        .map(|s| s.to_string_lossy().into_owned())
+                        .unwrap_or_default(),
+                    rp.shader_menu,
+                )
+            })
         else {
             return;
         };
@@ -2271,7 +2356,12 @@ impl Game<'_> {
     /// are remembered on the first pick and restored when the viewer
     /// leaves, so normal play never pays for it.
     fn replay_apply_shader(&mut self, pick: &str, label: &str) {
-        if self.remote.as_ref().and_then(|r| r.replay.as_ref()).is_none() {
+        if self
+            .remote
+            .as_ref()
+            .and_then(|r| r.replay.as_ref())
+            .is_none()
+        {
             return;
         }
         let saved = (
@@ -2315,7 +2405,10 @@ impl Game<'_> {
         let (w, h) = self.gui_size();
         let (panel, row_a, _labels_a, row_t, track) = self.replay_studio_rects(w, h);
         let hit = |r: &[f32; 4]| {
-            cursor.0 >= r[0] && cursor.0 <= r[0] + r[2] && cursor.1 >= r[1] && cursor.1 <= r[1] + r[3]
+            cursor.0 >= r[0]
+                && cursor.0 <= r[0] + r[2]
+                && cursor.1 >= r[1]
+                && cursor.1 <= r[1] + r[3]
         };
         // While exporting, the hidden studio comes back with one tap near
         // the dock (and that tap does nothing else).
@@ -2481,10 +2574,7 @@ impl Game<'_> {
         } else {
             rp.markers.push(t);
             rp.markers.sort_unstable();
-            format!(
-                "Marker at {}.",
-                horizon_client::replay::format_time(t)
-            )
+            format!("Marker at {}.", horizon_client::replay::format_time(t))
         };
         horizon_client::replay::save_sidecar(&rp.path, &rp.markers, &rp.cam_keys);
         rp.note = Some((note, std::time::Instant::now()));
@@ -2503,7 +2593,10 @@ impl Game<'_> {
             .and_then(|r| r.replay.as_ref())
             .and_then(|rp| {
                 if forward {
-                    rp.markers.iter().find(|&&m| m > t.saturating_add(500)).copied()
+                    rp.markers
+                        .iter()
+                        .find(|&&m| m > t.saturating_add(500))
+                        .copied()
                 } else {
                     rp.markers
                         .iter()
@@ -2579,7 +2672,10 @@ impl Game<'_> {
             return;
         };
         if rp.cam_keys.is_empty() {
-            rp.note = Some(("No keyframes to clear.".to_string(), std::time::Instant::now()));
+            rp.note = Some((
+                "No keyframes to clear.".to_string(),
+                std::time::Instant::now(),
+            ));
             return;
         }
         rp.cam_keys.clear();
@@ -2589,7 +2685,10 @@ impl Game<'_> {
             .flying
             .store(false, std::sync::atomic::Ordering::Relaxed);
         horizon_client::replay::save_sidecar(&rp.path, &rp.markers, &rp.cam_keys);
-        rp.note = Some(("Camera path cleared.".to_string(), std::time::Instant::now()));
+        rp.note = Some((
+            "Camera path cleared.".to_string(),
+            std::time::Instant::now(),
+        ));
     }
 
     /// PATH: flies the camera through the keyframes, start to finish, on
@@ -2911,9 +3010,13 @@ impl Game<'_> {
                 String::new()
             };
             self.system_message(
-                Text::literal(format!("[Volt Calc] {} = {:.4}{stack_hint}", expr.trim(), ans))
-                    .trim_end_zeros_helper()
-                    .with_color(text::AQUA),
+                Text::literal(format!(
+                    "[Volt Calc] {} = {:.4}{stack_hint}",
+                    expr.trim(),
+                    ans
+                ))
+                .trim_end_zeros_helper()
+                .with_color(text::AQUA),
             );
             return true;
         }

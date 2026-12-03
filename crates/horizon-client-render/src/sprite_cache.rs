@@ -141,9 +141,9 @@ fn write_to(
         put_bytes(out, d.animation.as_deref().unwrap_or("").as_bytes())?;
         out.write_all(&[u8::from(d.animation.is_some()), d.strategy as u8])?;
         out.write_all(&d.alpha_cutoff_bias.to_bits().to_le_bytes())?;
-        out.write_all(&[
-            u8::from(d.has_transparent) | u8::from(d.opaque) << 1 | u8::from(d.translucent) << 2,
-        ])?;
+        out.write_all(&[u8::from(d.has_transparent)
+            | u8::from(d.opaque) << 1
+            | u8::from(d.translucent) << 2])?;
     }
     Ok(())
 }

@@ -316,12 +316,7 @@ impl Game<'_> {
     /// back without one: the glint is `hasFoil`, not a property of the model.
     pub(super) fn ensure_foil(&self, state: &mut ItemRenderState, stack: &ItemStack) {
         use horizon_assets::item_model::FoilType;
-        if state
-            .layers
-            .iter()
-            .any(|l| l.foil != FoilType::None)
-            || !self.stack_has_foil(stack)
-        {
+        if state.layers.iter().any(|l| l.foil != FoilType::None) || !self.stack_has_foil(stack) {
             return;
         }
         // Every layer takes it: a quad layer draws the glint pass, a special
@@ -516,7 +511,11 @@ impl Game<'_> {
                         > 0.012;
                 if airborne {
                     glam::Mat4::from_translation(pos.as_vec3())
-                        * glam::Mat4::from_translation(glam::Vec3::new(0.0, min_offset_y + 0.08, 0.0))
+                        * glam::Mat4::from_translation(glam::Vec3::new(
+                            0.0,
+                            min_offset_y + 0.08,
+                            0.0,
+                        ))
                         * glam::Mat4::from_rotation_y(spin * 1.6)
                         * glam::Mat4::from_rotation_x(age * 0.32)
                         * glam::Mat4::from_rotation_z(age * 0.19)
@@ -527,7 +526,11 @@ impl Game<'_> {
                         * glam::Mat4::from_rotation_x(std::f32::consts::FRAC_PI_2)
                 } else {
                     glam::Mat4::from_translation(pos.as_vec3())
-                        * glam::Mat4::from_translation(glam::Vec3::new(0.0, min_offset_y * 0.65, 0.0))
+                        * glam::Mat4::from_translation(glam::Vec3::new(
+                            0.0,
+                            min_offset_y * 0.65,
+                            0.0,
+                        ))
                         * glam::Mat4::from_rotation_y(item.bob_offset * 2.9)
                 }
             } else {

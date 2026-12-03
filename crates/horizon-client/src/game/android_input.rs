@@ -22,10 +22,7 @@ impl Game<'_> {
         events: &ActiveEventLoop,
         event: &winit::event::KeyEvent,
     ) -> Result<bool> {
-        if !self.pad_in_menu()
-            || crate::platform::active()
-            || self.android_waiting_for_binding()
-        {
+        if !self.pad_in_menu() || crate::platform::active() || self.android_waiting_for_binding() {
             return Ok(false);
         }
         let Some(key) = horizon_client::keypad::resolve_key(event.physical_key, &event.logical_key)
@@ -149,15 +146,18 @@ impl Game<'_> {
         })
     }
     pub(super) fn android_custom_mouse_held(&self, button: MouseButton) -> bool {
-        self.pad.touch.held_custom_tokens().any(|token| match token {
-            "special:mouse_pri" => button == MouseButton::Left,
-            "special:mouse_sec" => button == MouseButton::Right,
-            "special:mouse_mid" => button == MouseButton::Middle,
-            _ => token.strip_prefix("action:").is_some_and(|mapping| {
-                horizon_client::keybinds::mouse_button(self.captured_binding(mapping))
-                    == Some(button)
-            }),
-        })
+        self.pad
+            .touch
+            .held_custom_tokens()
+            .any(|token| match token {
+                "special:mouse_pri" => button == MouseButton::Left,
+                "special:mouse_sec" => button == MouseButton::Right,
+                "special:mouse_mid" => button == MouseButton::Middle,
+                _ => token.strip_prefix("action:").is_some_and(|mapping| {
+                    horizon_client::keybinds::mouse_button(self.captured_binding(mapping))
+                        == Some(button)
+                }),
+            })
     }
     /// Reloads the mod on/off switches and the adjacent extras file from `dir`.
     /// The live runtime, renderer settings and Android bindings are updated too.
@@ -363,8 +363,9 @@ impl Game<'_> {
             if down && self.screenshot_shortcut(key, false) {
                 continue;
             }
-            if down && horizon_client::keybinds::key_name(key)
-                .is_some_and(|name| self.volt_mod_input(name))
+            if down
+                && horizon_client::keybinds::key_name(key)
+                    .is_some_and(|name| self.volt_mod_input(name))
             {
                 continue;
             }
@@ -382,9 +383,7 @@ impl Game<'_> {
                 continue;
             }
             if down
-                && (self.sort_key_press(key)
-                    || self.hdr_key_press(key)
-                    || self.volt_key_press(key))
+                && (self.sort_key_press(key) || self.hdr_key_press(key) || self.volt_key_press(key))
             {
                 continue;
             }
@@ -442,9 +441,8 @@ impl Game<'_> {
             }
             return Ok(());
         }
-        let bundle = bundles::takes_bundle_wheel(self.screen)
-            && d != 0.0
-            && self.bundle_scroll(0.0, scaled);
+        let bundle =
+            bundles::takes_bundle_wheel(self.screen) && d != 0.0 && self.bundle_scroll(0.0, scaled);
         if self.screen == Screen::Creative && d != 0.0 && !bundle {
             self.creative_screen.wheel(f64::from(d), &self.pack.names);
         } else if self.screen == Screen::Inventory
@@ -845,7 +843,7 @@ impl Game<'_> {
                 let path = std::env::current_dir()
                     .unwrap_or_else(|_| crate::backend::game_home())
                     .join("horizon-touch.json");
-                self.settings.touch = horizon_client::touch::Settings::load_from(&path);
+                self.settings.touch = horizon_client::touch::Settings::load_profile(&path);
                 self.pad.touch.clear();
                 self.pad.touch.settings = self.settings.touch.clone();
             } else if notice.changed {
@@ -983,12 +981,10 @@ impl Game<'_> {
         };
         let p = [t.location.x as f32 / b.scale, t.location.y as f32 / b.scale];
         let waiting_for_binding = self.android_waiting_for_binding();
-        let direct = self.pad.touch_ui.direct_pointer_with_mouse(
-            t.id,
-            p,
-            t.phase,
-            !waiting_for_binding,
-        );
+        let direct =
+            self.pad
+                .touch_ui
+                .direct_pointer_with_mouse(t.id, p, t.phase, !waiting_for_binding);
         self.window_event(
             events,
             id,

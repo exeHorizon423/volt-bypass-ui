@@ -45,10 +45,9 @@ impl MotionBlur {
             return 0.0;
         }
         let now = Instant::now();
-        self.frame_seconds = self
-            .last_at
-            .replace(now)
-            .map_or(0.0, |last| now.saturating_duration_since(last).as_secs_f32());
+        self.frame_seconds = self.last_at.replace(now).map_or(0.0, |last| {
+            now.saturating_duration_since(last).as_secs_f32()
+        });
         let Some((last_yaw, last_pitch)) = self.last.replace((yaw, pitch)) else {
             self.velocity = 0.0;
             self.delta = (0.0, 0.0);

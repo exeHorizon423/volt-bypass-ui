@@ -3023,7 +3023,7 @@ impl DrawCtx<'_> {
         // Load once per frame; every edit is written straight back.
         let profile_home = self.catalog.config.game_home(&self.home);
         let path = profile_home.join("horizon-touch.json");
-        let mut settings = horizon_client::touch::layout::Settings::load_from(&path);
+        let mut settings = horizon_client::touch::layout::Settings::load_profile(&path);
 
         ui.rounded(cx, cy, cw, 78.0, 12.0, theme::CARD());
         ui.border(cx, cy, cw, 78.0, 12.0, theme::BORDER());
@@ -3135,7 +3135,7 @@ impl DrawCtx<'_> {
     fn draw_controls_page(&mut self, ui: &mut Ui, area: [f32; 4], compact: bool) {
         let [cx, cy, cw, ch] = area;
         let pad_x = if compact { 10.0 } else { 16.0 };
-        let hero_h = 148.0;
+        let hero_h = 178.0;
         let row_h = 52.0;
         let head_h = 30.0;
         let presets = self.catalog.control_presets.clone();
@@ -3169,7 +3169,7 @@ impl DrawCtx<'_> {
         let fit_s = ui.fit_text(Face::LauncherRegular, 12.0, sub, cw - pad_x * 2.0 - 12.0);
         ui.text(Face::LauncherRegular, 12.0, cx + pad_x + 6.0, y + 61.0, theme::MUTED(), &fit_s);
 
-        let btn_y = y + hero_h - 62.0;
+        let btn_y = y + 86.0;
         let half_w = (cw - pad_x * 2.0 - 8.0) * 0.5;
         let hero_btns_top: [([f32; 4], &str, Action, BtnStyle); 2] = [
             (
@@ -3207,6 +3207,11 @@ impl DrawCtx<'_> {
             self.list_targets.push((rect, action));
             styled_button(ui, self.targets, rect, label, action, style, true);
         }
+        // The third row: a key keyboard that adds one button per key.
+        let add_rect = [cx + pad_x, btn_y + 62.0, cw - pad_x * 2.0, 26.0];
+        let add_act = Action::Studio(super::controls_studio::StudioAction::OpenWithKeyboard);
+        self.list_targets.push((add_rect, add_act));
+        styled_button(ui, self.targets, add_rect, "Add Custom Key Button", add_act, BtnStyle::CrimsonOutline, true);
         y += hero_h + 12.0;
 
         // ---- Saved layouts (named) ----
@@ -6133,7 +6138,7 @@ impl Launcher {
                 self.chooser = None;
                 let profile_home = self.catalog.config.game_home(&self.home);
                 let path = profile_home.join("horizon-touch.json");
-                let mut s = horizon_client::touch::layout::Settings::load_from(&path);
+                let mut s = horizon_client::touch::layout::Settings::load_profile(&path);
                 let d = f32::from(dir);
                 match field {
                     MouseField::Scale => {

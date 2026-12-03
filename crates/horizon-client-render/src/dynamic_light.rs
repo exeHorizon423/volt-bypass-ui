@@ -72,10 +72,9 @@ pub fn select(sources: &[Source], camera: DVec3, out: &mut Vec<[f32; 4]>) {
             (d2 <= REACH * REACH).then_some((d2, idx, s))
         })
         .collect();
-    let cmp =
-        |(da, ia, _): &(f64, usize, &Source), (db, ib, _): &(f64, usize, &Source)| {
-            da.total_cmp(db).then_with(|| ia.cmp(ib))
-        };
+    let cmp = |(da, ia, _): &(f64, usize, &Source), (db, ib, _): &(f64, usize, &Source)| {
+        da.total_cmp(db).then_with(|| ia.cmp(ib))
+    };
     if near.len() > MAX {
         near.select_nth_unstable_by(MAX, cmp);
         near.truncate(MAX);

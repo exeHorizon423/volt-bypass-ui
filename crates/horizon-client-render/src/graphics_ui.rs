@@ -57,8 +57,12 @@ impl Page {
         match self {
             Page::General => "Display, resolution, field of view, frame rate and camera comfort.",
             Page::Quality => "Terrain detail, lighting, clouds, weather, particles and filtering.",
-            Page::Performance => "Culling, chunk streaming, upload budgets and mobile power saving.",
-            Page::Advanced => "How frames reach the screen, anti-aliasing, and the performance overlay.",
+            Page::Performance => {
+                "Culling, chunk streaming, upload budgets and mobile power saving."
+            }
+            Page::Advanced => {
+                "How frames reach the screen, anti-aliasing, and the performance overlay."
+            }
             Page::Hdr => "High dynamic range peak brightness, paper white and black level.",
         }
     }
@@ -224,7 +228,11 @@ pub fn page_groups() -> Vec<(Page, Vec<(&'static str, Vec<Setting>)>)> {
                 (
                     "Display & Frame Rate",
                     vec![
-                        s_v(Opt::Fov, Low, "Field of view. Wider shows more terrain at once."),
+                        s_v(
+                            Opt::Fov,
+                            Low,
+                            "Field of view. Wider shows more terrain at once.",
+                        ),
                         s_v(
                             Opt::MaxFps,
                             None,
@@ -247,11 +255,31 @@ pub fn page_groups() -> Vec<(Page, Vec<(&'static str, Vec<Setting>)>)> {
                 (
                     "View & Indicators",
                     vec![
-                        s_v(Opt::ViewBobbing, None, "Gentle camera sway while walking and sprinting."),
-                        s_v(Opt::ChunkFade, None, "Smoothly fades newly meshed chunks in."),
-                        s_v(Opt::Vignette, None, "Subtle darkening around screen corners."),
-                        s_v(Opt::AttackIndicator, None, "Shows melee recharge indicator at crosshair or hotbar."),
-                        s_v(Opt::Autosave, None, "Shows subtle indicator when local worlds autosave."),
+                        s_v(
+                            Opt::ViewBobbing,
+                            None,
+                            "Gentle camera sway while walking and sprinting.",
+                        ),
+                        s_v(
+                            Opt::ChunkFade,
+                            None,
+                            "Smoothly fades newly meshed chunks in.",
+                        ),
+                        s_v(
+                            Opt::Vignette,
+                            None,
+                            "Subtle darkening around screen corners.",
+                        ),
+                        s_v(
+                            Opt::AttackIndicator,
+                            None,
+                            "Shows melee recharge indicator at crosshair or hotbar.",
+                        ),
+                        s_v(
+                            Opt::Autosave,
+                            None,
+                            "Shows subtle indicator when local worlds autosave.",
+                        ),
                     ],
                 ),
             ],
@@ -272,8 +300,16 @@ pub fn page_groups() -> Vec<(Page, Vec<(&'static str, Vec<Setting>)>)> {
                             Low,
                             "Blends grass, foliage and water tints smoothly across biome borders.",
                         ),
-                        s_v(Opt::Clouds, Low, "Cloud rendering style: Off, Fast (2D) or Fancy (3D)."),
-                        s_v(Opt::CloudRange, Low, "How far horizon clouds extend, in chunks."),
+                        s_v(
+                            Opt::Clouds,
+                            Low,
+                            "Cloud rendering style: Off, Fast (2D) or Fancy (3D).",
+                        ),
+                        s_v(
+                            Opt::CloudRange,
+                            Low,
+                            "How far horizon clouds extend, in chunks.",
+                        ),
                         s_h(H::Sky, Low, "Draws sky dome, sun, moon and starfield."),
                         s_h(
                             H::Fog,
@@ -281,19 +317,31 @@ pub fn page_groups() -> Vec<(Page, Vec<(&'static str, Vec<Setting>)>)> {
                             "Atmospheric distance fog. Turn off (No Fog) for crystal-clear horizons.",
                         ),
                         s_h(H::Weather, High, "Draws falling rain and snow particles."),
-                        s_v(Opt::WeatherRadius, Medium, "Radius of falling rain and snow around you."),
+                        s_v(
+                            Opt::WeatherRadius,
+                            Medium,
+                            "Radius of falling rain and snow around you.",
+                        ),
                     ],
                 ),
                 (
                     "Entities, Leaves & Textures",
                     vec![
-                        s_v(Opt::Particles, Medium, "Controls density of gameplay and ambient particles."),
+                        s_v(
+                            Opt::Particles,
+                            Medium,
+                            "Controls density of gameplay and ambient particles.",
+                        ),
                         s_v(
                             Opt::EntityDistance,
                             Medium,
                             "Maximum distance at which mobs, players and block-entities render.",
                         ),
-                        s_v(Opt::EntityShadows, Low, "Soft circular shadows beneath entities."),
+                        s_v(
+                            Opt::EntityShadows,
+                            Low,
+                            "Soft circular shadows beneath entities.",
+                        ),
                         s_v(
                             Opt::CutoutLeaves,
                             Medium,
@@ -482,9 +530,7 @@ impl H {
                 Some(i as f32 / (UPLOAD_STEPS.len() - 1) as f32)
             }
             H::Workers => Some(g.workers as f32 / max_workers() as f32),
-            H::ResolutionScale => {
-                Some((g.resolution_scale.clamp(25, 200) as f32 - 25.0) / 175.0)
-            }
+            H::ResolutionScale => Some((g.resolution_scale.clamp(25, 200) as f32 - 25.0) / 175.0),
             H::HdrPaperWhite => Some(match g.hdr_paper_white {
                 0 => 0.0,
                 n => (n as f32 - 70.0) / 410.0,
@@ -1316,8 +1362,13 @@ impl GraphicsUi {
         // Bottom-left Undo (amber) + Done (violet) buttons (Image 1)
         let done_rect = cols.button(0);
         let done_lbl = Text::literal(lang::get("gui.done"));
-        let done_hov = ui::hovered(cursor, done_rect[0], done_rect[1], done_rect[2], done_rect[3])
-            || self.focus == Some(FocusTarget::Done);
+        let done_hov = ui::hovered(
+            cursor,
+            done_rect[0],
+            done_rect[1],
+            done_rect[2],
+            done_rect[3],
+        ) || self.focus == Some(FocusTarget::Done);
         crate::widgets::record(&done_lbl.plain(), done_rect, true);
         crate::widgets::target(done_rect);
         style::button(batch, atlas, done_rect, &done_lbl, (done_hov, true, true));
@@ -1325,9 +1376,13 @@ impl GraphicsUi {
         if self.changed {
             let undo_rect = cols.button(1);
             let undo_lbl = Text::literal(lang::get("Undo"));
-            let undo_hov =
-                ui::hovered(cursor, undo_rect[0], undo_rect[1], undo_rect[2], undo_rect[3])
-                    || self.focus == Some(FocusTarget::Undo);
+            let undo_hov = ui::hovered(
+                cursor,
+                undo_rect[0],
+                undo_rect[1],
+                undo_rect[2],
+                undo_rect[3],
+            ) || self.focus == Some(FocusTarget::Undo);
             crate::widgets::record(&undo_lbl.plain(), undo_rect, true);
             crate::widgets::target(undo_rect);
             style::undo_button(batch, atlas, undo_rect, &undo_lbl, undo_hov);
@@ -1432,7 +1487,15 @@ impl GraphicsUi {
             let hover = ui::hovered(cursor, clear[0], clear[1], clear[2], clear[3]);
             let color = if hover { style::WHITE } else { style::MUTED };
             let cy = y + ((h - 8.0) / 2.0).floor();
-            ui::centered_text(batch, atlas, &Text::literal("x"), clear[0], cy, clear[2], color);
+            ui::centered_text(
+                batch,
+                atlas,
+                &Text::literal("x"),
+                clear[0],
+                cy,
+                clear[2],
+                color,
+            );
         }
         style::ring(
             batch,
@@ -1572,7 +1635,14 @@ impl GraphicsUi {
                 let (name, _) = parts(setting.item, s, false);
                 let cost_lbl = lang::get(setting.cost.label());
                 let head = style::fit(atlas, &name, w - 120.0);
-                batch.text_styled(atlas, &Text::literal(&head), left, y + 7.0, style::WHITE, true);
+                batch.text_styled(
+                    atlas,
+                    &Text::literal(&head),
+                    left,
+                    y + 7.0,
+                    style::WHITE,
+                    true,
+                );
                 let cx = left + atlas.font.width(&head) + 8.0;
                 style::fill(
                     batch,
@@ -1588,10 +1658,7 @@ impl GraphicsUi {
                     style::cost_color(setting.cost),
                     true,
                 );
-                let desc = setting
-                    .item
-                    .blocked(s)
-                    .unwrap_or(setting.text);
+                let desc = setting.item.blocked(s).unwrap_or(setting.text);
                 let wrapped = style::wrap_lines(atlas, &lang::get(desc), w - 24.0);
                 let max_lines = if h < 42.0 { 1 } else { 2 };
                 for (i, line) in wrapped.iter().take(max_lines).enumerate() {

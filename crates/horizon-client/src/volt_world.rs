@@ -119,7 +119,14 @@ pub fn draw_scene(ui: &mut Ui, w: f32, h: f32, t: f32, scene: Scene) {
         let y = h * 0.6 * noise(i as i32, 0x90d1);
         let twinkle = 0.55 + 0.45 * (t * (0.6 + (i % 5) as f32 * 0.3) + i as f32).sin();
         let size = if i % 11 == 0 { 3.0 } else { 1.6 };
-        fill(ui, x, y, size, size, hex(0xe9dcff, (170.0 * twinkle).max(0.0) as u8));
+        fill(
+            ui,
+            x,
+            y,
+            size,
+            size,
+            hex(0xe9dcff, (170.0 * twinkle).max(0.0) as u8),
+        );
     }
 
     // Aurora: columns of thin light that sway slowly.
@@ -130,8 +137,22 @@ pub fn draw_scene(ui: &mut Ui, w: f32, h: f32, t: f32, scene: Scene) {
         let wave = (x * 0.012 + t * 0.35).sin() * 0.5 + (x * 0.031 - t * 0.2).sin() * 0.3;
         let y = h * (0.17 + 0.07 * wave);
         let alpha = 16.0 + 14.0 * noise(i, 0xa0a0);
-        fill(ui, x, y, step, h * 0.045, (accent & 0x00ff_ffff) | ((alpha as u32) << 24));
-        fill(ui, x, y + h * 0.045, step, h * 0.03, hex(0x4fd8ff, (alpha * 0.45) as u8));
+        fill(
+            ui,
+            x,
+            y,
+            step,
+            h * 0.045,
+            (accent & 0x00ff_ffff) | ((alpha as u32) << 24),
+        );
+        fill(
+            ui,
+            x,
+            y + h * 0.045,
+            step,
+            h * 0.03,
+            hex(0x4fd8ff, (alpha * 0.45) as u8),
+        );
         x += step;
         i += 1;
     }
@@ -140,7 +161,14 @@ pub fn draw_scene(ui: &mut Ui, w: f32, h: f32, t: f32, scene: Scene) {
     let (mx, my, m) = (w * 0.30, h * 0.12, (h * 0.075).max(24.0));
     for (grow, a) in [(0.55, 10), (0.30, 18), (0.12, 34)] {
         let g = m * grow;
-        fill(ui, mx - g, my - g, m + 2.0 * g, m + 2.0 * g, hex(0xcdb5ff, a));
+        fill(
+            ui,
+            mx - g,
+            my - g,
+            m + 2.0 * g,
+            m + 2.0 * g,
+            hex(0xcdb5ff, a),
+        );
     }
     fill(ui, mx, my, m, m, rgb(0xede4ff));
     let p = m / 5.0;
@@ -163,13 +191,27 @@ pub fn draw_scene(ui: &mut Ui, w: f32, h: f32, t: f32, scene: Scene) {
             fill(ui, bx, y, bs + 0.5, bs * 0.45, rgb(0x6a47b8));
             for d in 0..depth {
                 let shade = if (c + d) % 2 == 0 { 0x2a1b4a } else { 0x231640 };
-                fill(ui, bx, y + bs * 0.45 + d as f32 * bs, bs + 0.5, bs + 0.5, rgb(shade));
+                fill(
+                    ui,
+                    bx,
+                    y + bs * 0.45 + d as f32 * bs,
+                    bs + 0.5,
+                    bs + 0.5,
+                    rgb(shade),
+                );
             }
         }
         // A crystal on each island.
         let cx = x + bs * (cols / 2) as f32;
         fill(ui, cx, y - bs * 1.4, bs * 0.6, bs * 1.4, accent);
-        fill(ui, cx + bs * 0.6, y - bs * 0.8, bs * 0.4, bs * 0.8, rgb(0xd4b3ff));
+        fill(
+            ui,
+            cx + bs * 0.6,
+            y - bs * 0.8,
+            bs * 0.4,
+            bs * 0.8,
+            rgb(0xd4b3ff),
+        );
     }
 
     // Two far ridges of blocks.
@@ -213,11 +255,25 @@ pub fn draw_scene(ui: &mut Ui, w: f32, h: f32, t: f32, scene: Scene) {
                 if r == 0 || r == rows - 1 || c == 0 || c == cols - 1 {
                     fill(ui, x, y, g, g, rgb(0x0d0718));
                     fill(ui, x + 1.5, y + 1.5, g - 3.0, g - 3.0, rgb(0x1c1030));
-                    fill(ui, x + g * 0.3, y + g * 0.3, g * 0.22, g * 0.22, rgb(0x34205a));
+                    fill(
+                        ui,
+                        x + g * 0.3,
+                        y + g * 0.3,
+                        g * 0.22,
+                        g * 0.22,
+                        rgb(0x34205a),
+                    );
                 } else {
                     let wave = ((r as f32 * 0.9 + c as f32 * 1.3 - t * 2.4).sin() + 1.0) * 0.5;
                     fill(ui, x, y, g, g, lerp(rgb(0x3c1189), accent, wave));
-                    fill(ui, x + g * 0.5, y, g * 0.5, g * 0.5, hex(0xe7d2ff, (60.0 * wave) as u8));
+                    fill(
+                        ui,
+                        x + g * 0.5,
+                        y,
+                        g * 0.5,
+                        g * 0.5,
+                        hex(0xe7d2ff, (60.0 * wave) as u8),
+                    );
                 }
             }
         }
@@ -230,8 +286,22 @@ pub fn draw_scene(ui: &mut Ui, w: f32, h: f32, t: f32, scene: Scene) {
         let y = h * 0.86 - (n * 2.4).round() * fs * 0.7;
         let x = i as f32 * fs;
         if i % 7 == 2 {
-            fill(ui, x + fs * 0.36, y - fs * 1.4, fs * 0.28, fs * 1.4, rgb(0x2b1838));
-            fill(ui, x - fs * 0.4, y - fs * 2.2, fs * 1.8, fs * 0.9, rgb(0x3d2075));
+            fill(
+                ui,
+                x + fs * 0.36,
+                y - fs * 1.4,
+                fs * 0.28,
+                fs * 1.4,
+                rgb(0x2b1838),
+            );
+            fill(
+                ui,
+                x - fs * 0.4,
+                y - fs * 2.2,
+                fs * 1.8,
+                fs * 0.9,
+                rgb(0x3d2075),
+            );
             fill(ui, x, y - fs * 2.9, fs, fs * 0.8, rgb(0x4b2891));
         }
         let mut d = 0;
@@ -283,7 +353,13 @@ pub fn block(ui: &mut Ui, r: [f32; 4], face: u32, light: u32, dark: u32) {
 }
 
 fn panel(ui: &mut Ui, r: [f32; 4]) {
-    block(ui, r, hex(PANEL, 232), hex(PANEL_LIGHT, 255), hex(0x0a0614, 255));
+    block(
+        ui,
+        r,
+        hex(PANEL, 232),
+        hex(PANEL_LIGHT, 255),
+        hex(0x0a0614, 255),
+    );
 }
 
 /// Original 8×8 pixel icons, one byte per row.
@@ -410,7 +486,13 @@ pub fn hotbar(ui: &mut Ui, width: f32, y: f32, selected: Hot, accent: u32, out: 
     let slot = ((width - 20.0) / HOTBAR.len() as f32).min(74.0);
     let total = slot * HOTBAR.len() as f32 + 8.0;
     let x = (width - total) / 2.0;
-    block(ui, [x, y, total, HOTBAR_H], hex(0x0b0716, 238), hex(0x4a3880, 255), rgb(0x030208));
+    block(
+        ui,
+        [x, y, total, HOTBAR_H],
+        hex(0x0b0716, 238),
+        hex(0x4a3880, 255),
+        rgb(0x030208),
+    );
     for (i, (hot, label)) in HOTBAR.into_iter().enumerate() {
         let r = [x + 4.0 + i as f32 * slot, y + 4.0, slot, HOTBAR_H - 8.0];
         let on = hot == selected;
@@ -418,16 +500,34 @@ pub fn hotbar(ui: &mut Ui, width: f32, y: f32, selected: Hot, accent: u32, out: 
         block(
             ui,
             inner,
-            if on { lerp(rgb(PANEL), rgb(accent), 0.55) } else { hex(0x1b1231, 255) },
+            if on {
+                lerp(rgb(PANEL), rgb(accent), 0.55)
+            } else {
+                hex(0x1b1231, 255)
+            },
             if on { rgb(0xf1e6ff) } else { rgb(0x0a0614) },
             if on { rgb(0xcaa6ff) } else { rgb(0x35275a) },
         );
         let labelled = slot >= 54.0;
         let color = if on { rgb(TEXT) } else { rgb(MUTED) };
         let cy = r[1] + if labelled { 19.0 } else { r[3] / 2.0 };
-        icon(ui, hot, r[0] + slot / 2.0, cy, 20.0_f32.min(slot - 14.0), color);
+        icon(
+            ui,
+            hot,
+            r[0] + slot / 2.0,
+            cy,
+            20.0_f32.min(slot - 14.0),
+            color,
+        );
         if labelled {
-            centered(ui, Face::LauncherMedium, 10.5, [r[0], r[1] + 33.0, slot, 15.0], color, label);
+            centered(
+                ui,
+                Face::LauncherMedium,
+                10.5,
+                [r[0], r[1] + 33.0, slot, 15.0],
+                color,
+                label,
+            );
         }
         out.push((r, hot));
     }
@@ -436,11 +536,24 @@ pub fn hotbar(ui: &mut Ui, width: f32, y: f32, selected: Hot, accent: u32, out: 
 // -------------------------------------------------------------------- home
 
 fn brand(ui: &mut Ui, x: f32, y: f32, accent: u32) {
-    block(ui, [x, y, 46.0, 46.0], rgb(accent), rgb(0xe4ccff), rgb(0x4a1c99));
+    block(
+        ui,
+        [x, y, 46.0, 46.0],
+        rgb(accent),
+        rgb(0xe4ccff),
+        rgb(0x4a1c99),
+    );
     icon(ui, Hot::Boost, x + 23.0, y + 23.0, 26.0, rgb(0xffffff));
     block_text(ui, "VOLT", x + 60.0, y + 5.0, 3.0, rgb(0x4a1c99));
     block_text(ui, "VOLT", x + 58.0, y + 3.0, 3.0, rgb(TEXT));
-    ui.text(Face::Medium, 11.0, x + 58.0, y + 31.0, rgb(0xc8a4ff), "BYPASS UI EDITION");
+    ui.text(
+        Face::Medium,
+        11.0,
+        x + 58.0,
+        y + 31.0,
+        rgb(0xc8a4ff),
+        "BYPASS UI EDITION",
+    );
 }
 
 fn player_card(ui: &mut Ui, r: [f32; 4], view: &HomeView, accent: u32, out: &mut Vec<Target>) {
@@ -456,9 +569,27 @@ fn player_card(ui: &mut Ui, r: [f32; 4], view: &HomeView, accent: u32, out: &mut
     centered(ui, Face::Display, 18.0, head, rgb(0xffffff), &initial);
     let x = head[0] + head[2] + 10.0;
     let width = r[0] + r[2] - x - 8.0;
-    left(ui, Face::LauncherMedium, 15.0, x, r[1] + 6.0, width, rgb(TEXT), view.player);
+    left(
+        ui,
+        Face::LauncherMedium,
+        15.0,
+        x,
+        r[1] + 6.0,
+        width,
+        rgb(TEXT),
+        view.player,
+    );
     let kind = format!("{} account", view.account_kind);
-    left(ui, Face::LauncherRegular, 11.0, x, r[1] + 29.0, width, rgb(0xc8a4ff), &kind);
+    left(
+        ui,
+        Face::LauncherRegular,
+        11.0,
+        x,
+        r[1] + 29.0,
+        width,
+        rgb(0xc8a4ff),
+        &kind,
+    );
     out.push((r, Hot::Account));
 }
 
@@ -473,25 +604,69 @@ fn quest_card(ui: &mut Ui, r: [f32; 4], hot: Hot, title: &str, sub: &str, accent
         rgb(0x8d66d8),
         rgb(0x160d2c),
     );
-    icon(ui, hot, tile[0] + side / 2.0, tile[1] + side / 2.0, side * 0.55, rgb(TEXT));
+    icon(
+        ui,
+        hot,
+        tile[0] + side / 2.0,
+        tile[1] + side / 2.0,
+        side * 0.55,
+        rgb(TEXT),
+    );
     let x = tile[0] + side + 10.0;
     let width = r[0] + r[2] - x - 8.0;
     if r[3] >= 52.0 {
         let top = r[1] + (r[3] - 38.0) / 2.0;
         left(ui, Face::Display, 15.0, x, top, width, rgb(TEXT), title);
-        left(ui, Face::LauncherRegular, 11.0, x, top + 22.0, width, rgb(DIM), sub);
+        left(
+            ui,
+            Face::LauncherRegular,
+            11.0,
+            x,
+            top + 22.0,
+            width,
+            rgb(DIM),
+            sub,
+        );
     } else {
-        left(ui, Face::Display, 14.0, x, r[1] + (r[3] - 20.0) / 2.0, width, rgb(TEXT), title);
+        left(
+            ui,
+            Face::Display,
+            14.0,
+            x,
+            r[1] + (r[3] - 20.0) / 2.0,
+            width,
+            rgb(TEXT),
+            title,
+        );
     }
 }
 
 fn tile(ui: &mut Ui, r: [f32; 4], hot: Hot, label: &str) {
     panel(ui, r);
     let labelled = r[3] >= 44.0;
-    let cy = r[1] + if labelled { r[3] / 2.0 - 7.0 } else { r[3] / 2.0 };
-    icon(ui, hot, r[0] + r[2] / 2.0, cy, 18.0_f32.min(r[3] - 12.0), rgb(0xcfb2ff));
+    let cy = r[1]
+        + if labelled {
+            r[3] / 2.0 - 7.0
+        } else {
+            r[3] / 2.0
+        };
+    icon(
+        ui,
+        hot,
+        r[0] + r[2] / 2.0,
+        cy,
+        18.0_f32.min(r[3] - 12.0),
+        rgb(0xcfb2ff),
+    );
     if labelled {
-        centered(ui, Face::LauncherMedium, 11.0, [r[0], cy + 11.0, r[2], 16.0], rgb(TEXT), label);
+        centered(
+            ui,
+            Face::LauncherMedium,
+            11.0,
+            [r[0], cy + 11.0, r[2], 16.0],
+            rgb(TEXT),
+            label,
+        );
     }
 }
 
@@ -501,7 +676,14 @@ fn play_button(ui: &mut Ui, r: [f32; 4], view: &HomeView, accent: u32, t: f32) {
         let fraction = fraction.clamp(0.0, 1.0);
         panel(ui, r);
         let text = format!("BUILDING WORLD  {:.0}%", fraction * 100.0);
-        centered(ui, Face::Display, 17.0, [x, y + 6.0, w, 28.0], rgb(TEXT), &text);
+        centered(
+            ui,
+            Face::Display,
+            17.0,
+            [x, y + 6.0, w, 28.0],
+            rgb(TEXT),
+            &text,
+        );
         // Progress as a row of blocks being placed.
         let cells = 20;
         let cell = (w - 28.0) / cells as f32;
@@ -545,7 +727,14 @@ fn play_button(ui: &mut Ui, r: [f32; 4], view: &HomeView, accent: u32, t: f32) {
     let tw = block_width(label, p);
     let start = x + (w - tw - 36.0) / 2.0;
     let text_y = y + (h - 7.0 * p) / 2.0;
-    icon(ui, Hot::Play, start + 12.0, y + h / 2.0, 24.0, rgb(0xffffff));
+    icon(
+        ui,
+        Hot::Play,
+        start + 12.0,
+        y + h / 2.0,
+        24.0,
+        rgb(0xffffff),
+    );
     block_text(ui, label, start + 38.0, text_y + 3.0, p, rgb(0x3a1478));
     block_text(ui, label, start + 36.0, text_y, p, rgb(0xffffff));
 }
@@ -560,7 +749,14 @@ fn platform(ui: &mut Ui, cx: f32, y: f32, accent: u32) {
         fill(ui, bx + 1.0, y + 1.0, s - 2.0, s - 2.0, rgb(0x2b1a4a));
         fill(ui, bx + 1.0, y + 1.0, s - 2.0, 7.0, rgb(accent));
         fill(ui, bx + 1.0, y + 1.0, s - 2.0, 2.0, rgb(0xd9bcff));
-        fill(ui, bx + 6.0 + (i % 3) as f32 * 4.0, y + 15.0, 4.0, 4.0, rgb(0x4a3077));
+        fill(
+            ui,
+            bx + 6.0 + (i % 3) as f32 * 4.0,
+            y + 15.0,
+            4.0,
+            4.0,
+            rgb(0x4a3077),
+        );
     }
 }
 
@@ -607,13 +803,27 @@ pub fn home(ui: &mut Ui, w: f32, h: f32, t: f32, accent: u32, view: &HomeView) -
     let portrait = w < 620.0;
 
     brand(ui, m, m, accent);
-    let card_w = if portrait { (w - 190.0 - 2.0 * m).clamp(150.0, 230.0) } else { 238.0 };
-    player_card(ui, [w - m - card_w, m, card_w, 52.0], view, accent, &mut out);
+    let card_w = if portrait {
+        (w - 190.0 - 2.0 * m).clamp(150.0, 230.0)
+    } else {
+        238.0
+    };
+    player_card(
+        ui,
+        [w - m - card_w, m, card_w, 52.0],
+        view,
+        accent,
+        &mut out,
+    );
 
     let hotbar_y = h - HOTBAR_H - 8.0;
     hotbar(ui, w, hotbar_y, Hot::Home, accent, &mut out);
 
-    let play_w = if portrait { (w - 2.0 * m).min(360.0) } else { (w * 0.30).clamp(240.0, 340.0) };
+    let play_w = if portrait {
+        (w - 2.0 * m).min(360.0)
+    } else {
+        (w * 0.30).clamp(240.0, 340.0)
+    };
     let play_h = 62.0;
     let top = m + 62.0;
 
@@ -712,7 +922,10 @@ pub fn home(ui: &mut Ui, w: f32, h: f32, t: f32, accent: u32, view: &HomeView) -
         centered(ui, Face::LauncherRegular, 12.0, r, rgb(0xff8f9f), error);
     }
 
-    HomeLayout { avatar, targets: out }
+    HomeLayout {
+        avatar,
+        targets: out,
+    }
 }
 
 #[cfg(test)]
@@ -740,20 +953,45 @@ mod tests {
     }
 
     /// Landscape phones, a tablet, a small screen and portrait.
-    const SIZES: [[u32; 2]; 5] = [[2400, 1080], [1600, 720], [2560, 1600], [1280, 720], [1080, 2400]];
+    const SIZES: [[u32; 2]; 5] = [
+        [2400, 1080],
+        [1600, 720],
+        [2560, 1600],
+        [1280, 720],
+        [1080, 2400],
+    ];
 
     #[test]
     fn every_destination_is_on_screen_and_none_overlap() {
         let all = [
-            Hot::Play, Hot::Account, Hot::Home, Hot::Instances, Hot::Mods, Hot::Wardrobe,
-            Hot::Packs, Hot::Shaders, Hot::Controls, Hot::Mouse, Hot::Files, Hot::Settings,
-            Hot::Worlds, Hot::Servers, Hot::Replays, Hot::Shots, Hot::Logs, Hot::Boost,
-            Hot::VoltTools, Hot::PatchNotes,
+            Hot::Play,
+            Hot::Account,
+            Hot::Home,
+            Hot::Instances,
+            Hot::Mods,
+            Hot::Wardrobe,
+            Hot::Packs,
+            Hot::Shaders,
+            Hot::Controls,
+            Hot::Mouse,
+            Hot::Files,
+            Hot::Settings,
+            Hot::Worlds,
+            Hot::Servers,
+            Hot::Replays,
+            Hot::Shots,
+            Hot::Logs,
+            Hot::Boost,
+            Hot::VoltTools,
+            Hot::PatchNotes,
         ];
         for size in SIZES {
             let (layout, w, h) = layout(size, PlayState::Ready);
             for hot in all {
-                assert!(layout.targets.iter().any(|(_, x)| *x == hot), "{size:?} lacks {hot:?}");
+                assert!(
+                    layout.targets.iter().any(|(_, x)| *x == hot),
+                    "{size:?} lacks {hot:?}"
+                );
             }
             for (i, (a, ah)) in layout.targets.iter().enumerate() {
                 assert!(

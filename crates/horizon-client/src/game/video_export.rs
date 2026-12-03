@@ -197,17 +197,23 @@ pub(super) mod media {
         unsafe extern "C" fn(*mut c_void, *mut c_void, *mut c_void, *mut c_void, u32) -> c_int;
     pub(in crate::game) type Simple = unsafe extern "C" fn(*mut c_void) -> c_int;
     pub(in crate::game) type DequeueIn = unsafe extern "C" fn(*mut c_void, i64) -> isize;
-    pub(in crate::game) type GetBuf = unsafe extern "C" fn(*mut c_void, usize, *mut usize) -> *mut u8;
-    pub(in crate::game) type QueueIn = unsafe extern "C" fn(*mut c_void, usize, OffT, usize, u64, u32) -> c_int;
-    pub(in crate::game) type DequeueOut = unsafe extern "C" fn(*mut c_void, *mut BufferInfo, i64) -> isize;
+    pub(in crate::game) type GetBuf =
+        unsafe extern "C" fn(*mut c_void, usize, *mut usize) -> *mut u8;
+    pub(in crate::game) type QueueIn =
+        unsafe extern "C" fn(*mut c_void, usize, OffT, usize, u64, u32) -> c_int;
+    pub(in crate::game) type DequeueOut =
+        unsafe extern "C" fn(*mut c_void, *mut BufferInfo, i64) -> isize;
     pub(in crate::game) type ReleaseOut = unsafe extern "C" fn(*mut c_void, usize, bool) -> c_int;
     pub(in crate::game) type GetFormat = unsafe extern "C" fn(*mut c_void) -> *mut c_void;
     pub(in crate::game) type FormatNew = unsafe extern "C" fn() -> *mut c_void;
-    pub(in crate::game) type FormatSetString = unsafe extern "C" fn(*mut c_void, *const c_char, *const c_char);
+    pub(in crate::game) type FormatSetString =
+        unsafe extern "C" fn(*mut c_void, *const c_char, *const c_char);
     pub(in crate::game) type FormatSetInt = unsafe extern "C" fn(*mut c_void, *const c_char, i32);
-    pub(in crate::game) type FormatGetInt = unsafe extern "C" fn(*mut c_void, *const c_char, *mut i32) -> bool;
+    pub(in crate::game) type FormatGetInt =
+        unsafe extern "C" fn(*mut c_void, *const c_char, *mut i32) -> bool;
     pub(in crate::game) type MuxerNew = unsafe extern "C" fn(c_int, c_int) -> *mut c_void;
-    pub(in crate::game) type MuxerAddTrack = unsafe extern "C" fn(*mut c_void, *mut c_void) -> isize;
+    pub(in crate::game) type MuxerAddTrack =
+        unsafe extern "C" fn(*mut c_void, *mut c_void) -> isize;
     pub(in crate::game) type MuxerWrite =
         unsafe extern "C" fn(*mut c_void, usize, *const u8, *const BufferInfo) -> c_int;
 
@@ -382,8 +388,12 @@ pub(super) mod media {
                             let buf = unsafe { (self.lib.out_buf)(self.codec, i, &mut cap) };
                             if !buf.is_null() {
                                 unsafe {
-                                    (self.lib.mux_write)(self.muxer, self.track as usize, buf,
-                                        &info);
+                                    (self.lib.mux_write)(
+                                        self.muxer,
+                                        self.track as usize,
+                                        buf,
+                                        &info,
+                                    );
                                 }
                             }
                         }
@@ -473,7 +483,11 @@ pub(super) mod media {
         semi_planar: bool,
     ) {
         let src_w = frame.size[0] as usize;
-        let (ri, bi) = if frame.bgra { (2usize, 0usize) } else { (0usize, 2usize) };
+        let (ri, bi) = if frame.bgra {
+            (2usize, 0usize)
+        } else {
+            (0usize, 2usize)
+        };
         let pixels = &frame.pixels;
         // One luma row from the packed source into `dst` (stride-wide).
         let luma_row = |row: usize, dst: &mut [u8]| {
@@ -508,7 +522,10 @@ pub(super) mod media {
         let plane = cs * slice.div_ceil(2);
         std::thread::scope(|scope| {
             let y_rows = h.div_ceil(bands);
-            for (band, chunk) in y_plane[..stride * h].chunks_mut(stride * y_rows).enumerate() {
+            for (band, chunk) in y_plane[..stride * h]
+                .chunks_mut(stride * y_rows)
+                .enumerate()
+            {
                 let mut work = move || {
                     for (r, dst) in chunk.chunks_mut(stride).enumerate() {
                         luma_row(band * y_rows + r, dst);
@@ -525,7 +542,9 @@ pub(super) mod media {
             }
             let c_rows = c_h.div_ceil(bands);
             if semi_planar {
-                for (band, chunk) in chroma[..stride * c_h].chunks_mut(stride * c_rows).enumerate()
+                for (band, chunk) in chroma[..stride * c_h]
+                    .chunks_mut(stride * c_rows)
+                    .enumerate()
                 {
                     let mut work = move || {
                         for (r, dst) in chunk.chunks_mut(stride).enumerate() {

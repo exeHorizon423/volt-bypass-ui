@@ -558,14 +558,30 @@ impl<'a> Ui<'a> {
         if self.blocky {
             // A two-step pixel frame with a lit top edge and a shaded base.
             let t = (1.5 * self.density).round().max(1.0);
-            let n = if r >= 1.0 { (2.0 * self.density).round() } else { 0.0 };
+            let n = if r >= 1.0 {
+                (2.0 * self.density).round()
+            } else {
+                0.0
+            };
             self.raw_fill(x0 + n, y0, x1 - n, y0 + t, color);
             self.raw_fill(x0 + n, y1 - t, x1 - n, y1, color);
             self.raw_fill(x0, y0 + n, x0 + t, y1 - n, color);
             self.raw_fill(x1 - t, y0 + n, x1, y1 - n, color);
             if y1 - y0 > 8.0 * t {
-                self.raw_fill(x0 + t, y0 + t, x1 - t, y0 + 2.0 * t, color::hex(0xcdb0ff, 38));
-                self.raw_fill(x0 + t, y1 - 3.0 * t, x1 - t, y1 - t, color::hex(0x000000, 80));
+                self.raw_fill(
+                    x0 + t,
+                    y0 + t,
+                    x1 - t,
+                    y0 + 2.0 * t,
+                    color::hex(0xcdb0ff, 38),
+                );
+                self.raw_fill(
+                    x0 + t,
+                    y1 - 3.0 * t,
+                    x1 - t,
+                    y1 - t,
+                    color::hex(0x000000, 80),
+                );
             }
             return;
         }
@@ -582,10 +598,16 @@ impl<'a> Ui<'a> {
         let Some(rect) = self.atlas.sprites.get(name).copied() else {
             return false;
         };
-        let (x0, y0, x1, y1) = (self.px_x(x), self.px_y(y), self.px_x(x + w), self.px_y(y + h));
+        let (x0, y0, x1, y1) = (
+            self.px_x(x),
+            self.px_y(y),
+            self.px_x(x + w),
+            self.px_y(y + h),
+        );
         if x1 > x0 && y1 > y0 {
             let s = self.scale;
-            self.batch.rect_uv(x0 / s, y0 / s, (x1 - x0) / s, (y1 - y0) / s, rect, u32::MAX);
+            self.batch
+                .rect_uv(x0 / s, y0 / s, (x1 - x0) / s, (y1 - y0) / s, rect, u32::MAX);
         }
         true
     }

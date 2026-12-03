@@ -1338,8 +1338,8 @@ impl Title {
             .name("world-backup".into())
             .stack_size(4 * 1024 * 1024)
             .spawn(move || {
-                let _ = send
-                    .send(world_management::backup(&saves, &folder).map_err(|e| e.to_string()));
+                let _ =
+                    send.send(world_management::backup(&saves, &folder).map_err(|e| e.to_string()));
             });
         self.backup_shown.set(false);
         self.backup = Some(receive);
@@ -1540,14 +1540,8 @@ impl Title {
                     ),
                     ("volt.website", "Volt website", 126, "volt/v", 38.0),
                 ] {
-                    let mut button = b(
-                        cx + dx,
-                        y + 72.0,
-                        20.0,
-                        &lang::get_or(key, plain),
-                        true,
-                        id,
-                    );
+                    let mut button =
+                        b(cx + dx, y + 72.0, 20.0, &lang::get_or(key, plain), true, id);
                     button.icon = Some((icon, 15.0));
                     buttons.push(button);
                 }
@@ -3640,14 +3634,12 @@ mod classic_tests {
                 }
             }
             // Volt's website button ends the icon row.
-            for (id, x, icon, uri) in [
-                (
-                    126,
-                    cx + 38.0,
-                    "volt/v",
-                    "https://github.com/exeHorizon423/Volt-launcher",
-                ),
-            ] {
+            for (id, x, icon, uri) in [(
+                126,
+                cx + 38.0,
+                "volt/v",
+                "https://github.com/exeHorizon423/Volt-launcher",
+            )] {
                 let b = buttons.iter().find(|b| b.id == id).unwrap();
                 assert_eq!(
                     (b.x, b.y, b.w, b.enabled, b.icon),

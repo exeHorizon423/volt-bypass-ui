@@ -256,13 +256,32 @@ mod tests {
         assert!(validate(&path, Kind::Mods, "Test.hmod", || false).is_err());
         // A content-only .hmod (manifest + assets/data, no mod.wasm, as
         // `Package::read` allows for capability `registries`) imports.
-        std::fs::write(&path, archive(&[("horizon-mod.toml", b"manifest"), ("assets/x/lang/en_us.json", b"{}"), ("data/x/horizon/block/a.json", b"{}")])).unwrap();
+        std::fs::write(
+            &path,
+            archive(&[
+                ("horizon-mod.toml", b"manifest"),
+                ("assets/x/lang/en_us.json", b"{}"),
+                ("data/x/horizon/block/a.json", b"{}"),
+            ]),
+        )
+        .unwrap();
         assert!(validate(&path, Kind::Mods, "Test.hmod", || false).is_ok());
         // A code .hmod (manifest + mod.wasm) still imports, and content
         // without the manifest at the ZIP root still does not.
-        std::fs::write(&path, archive(&[("horizon-mod.toml", b"manifest"), ("mod.wasm", b"wasm")])).unwrap();
+        std::fs::write(
+            &path,
+            archive(&[("horizon-mod.toml", b"manifest"), ("mod.wasm", b"wasm")]),
+        )
+        .unwrap();
         assert!(validate(&path, Kind::Mods, "Test.hmod", || false).is_ok());
-        std::fs::write(&path, archive(&[("sub/horizon-mod.toml", b"manifest"), ("assets/x/a.json", b"{}")])).unwrap();
+        std::fs::write(
+            &path,
+            archive(&[
+                ("sub/horizon-mod.toml", b"manifest"),
+                ("assets/x/a.json", b"{}"),
+            ]),
+        )
+        .unwrap();
         assert!(validate(&path, Kind::Mods, "Test.hmod", || false).is_err());
         let mut writer = zip::ZipWriter::new(Cursor::new(Vec::new()));
         writer

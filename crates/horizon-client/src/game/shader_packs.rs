@@ -245,8 +245,7 @@ impl Game<'_> {
                             // One line of the reason in chat, instead of a
                             // pack that silently does nothing.
                             let text = e.to_string();
-                            let mut text =
-                                text.split_whitespace().collect::<Vec<_>>().join(" ");
+                            let mut text = text.split_whitespace().collect::<Vec<_>>().join(" ");
                             if let Some((i, _)) = text.char_indices().nth(160) {
                                 text.truncate(i);
                                 text.push_str("...");

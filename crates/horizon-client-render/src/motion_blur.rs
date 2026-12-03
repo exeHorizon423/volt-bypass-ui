@@ -91,10 +91,7 @@ impl Algorithm {
 
     /// Whether the velocity (smeared taps) pass runs.
     pub fn velocity_pass(self) -> bool {
-        matches!(
-            self,
-            Self::VelocityBased | Self::HybridBlending
-        )
+        matches!(self, Self::VelocityBased | Self::HybridBlending)
     }
 
     /// Whether the accumulation (previous frame) pass runs.
@@ -136,7 +133,11 @@ impl Profile {
     }
 
     pub fn from_index(index: u8) -> Self {
-        if index == 1 { Self::Weighted } else { Self::Uniform }
+        if index == 1 {
+            Self::Weighted
+        } else {
+            Self::Uniform
+        }
     }
 
     pub fn parse(text: &str) -> Option<Self> {
@@ -359,7 +360,8 @@ impl MotionBlur {
             })
         };
         let blur_pipeline = make_pipeline(&blur_layout, "fs_blur", "Motion blur velocity pass");
-        let blend_pipeline = make_pipeline(&blend_layout, "fs_blend", "Motion blur accumulation pass");
+        let blend_pipeline =
+            make_pipeline(&blend_layout, "fs_blend", "Motion blur accumulation pass");
         let buffer = |label: &str, size: u64| {
             device.create_buffer(&wgpu::BufferDescriptor {
                 label: Some(label),
@@ -533,7 +535,11 @@ impl MotionBlur {
             bytemuck::bytes_of(&BlendUniform {
                 params: [
                     params.blend.clamp(0.0, 0.98),
-                    if params.algorithm.max_blend() { 1.0 } else { 0.0 },
+                    if params.algorithm.max_blend() {
+                        1.0
+                    } else {
+                        0.0
+                    },
                     if keep_history { 1.0 } else { 0.0 },
                     0.0,
                 ],

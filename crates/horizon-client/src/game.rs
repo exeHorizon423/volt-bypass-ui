@@ -183,17 +183,6 @@ mod moved_extras;
 mod moving_pistons;
 mod music;
 mod names;
-#[cfg(target_os = "android")]
-mod official_zoom;
-mod official_zoom_bridge;
-#[cfg(target_os = "android")]
-mod official_fps_overlay;
-#[cfg(target_os = "android")]
-mod official_keystrokes;
-#[cfg(target_os = "android")]
-mod official_minimap;
-mod official_hud_bridge;
-mod volt_builtins;
 mod native_hooks;
 mod native_lifecycle;
 mod native_menus;
@@ -203,14 +192,24 @@ mod native_panel;
 mod native_panel_recipes;
 mod native_recipes;
 mod native_server;
-mod native_visuals;
 mod native_shaders;
+mod native_visuals;
 mod native_world_read;
 mod natural_spawning;
 mod nautili;
 mod net_harness;
 mod nether_portal;
 mod no_resources;
+#[cfg(target_os = "android")]
+mod official_fps_overlay;
+mod official_hud_bridge;
+#[cfg(target_os = "android")]
+mod official_keystrokes;
+#[cfg(target_os = "android")]
+mod official_minimap;
+#[cfg(target_os = "android")]
+mod official_zoom;
+mod official_zoom_bridge;
 mod ominous_item_spawner;
 mod options;
 mod packs;
@@ -234,6 +233,7 @@ mod prediction;
 mod pumpkin;
 mod raids;
 mod recipe_book;
+mod recorder;
 mod remote;
 mod remote_camera;
 mod remote_chunks;
@@ -250,7 +250,6 @@ mod respawn_anchor;
 mod saves_control;
 mod saving;
 mod scoreboard;
-mod skin_models;
 mod screens;
 mod sculk;
 mod sculk_fixture;
@@ -263,6 +262,7 @@ mod shelf;
 mod shield;
 mod shoulders;
 mod sign_edit;
+mod skin_models;
 mod sniffers;
 mod spawner;
 mod spear;
@@ -289,7 +289,6 @@ mod text_displays;
 mod titles;
 mod tnt;
 mod totem;
-mod volt_gameplay;
 mod trading;
 mod transient_blocks;
 mod trial_spawner;
@@ -299,10 +298,12 @@ mod tutorial;
 mod tweaks;
 mod ui_control;
 mod vault;
-mod recorder;
 mod video_export;
-mod volt_hub;
 mod villagers;
+mod voice_chat;
+mod volt_builtins;
+mod volt_gameplay;
+mod volt_hub;
 mod wandering_trader;
 mod win;
 mod wind;
@@ -2338,6 +2339,8 @@ struct Game<'a> {
     waypoints: horizon_client::locator_bar::ClientWaypoints,
     /// The camera the last frame drew from (position, yaw, pitch, fov), for the locator bar.
     locator_camera: Option<([f64; 3], f32, f32, f32)>,
+    /// Voice chat: the plugin connection, audio and other players' mic state.
+    voice: horizon_client::voice::VoiceClient,
     /// Volt Recorder: the live recording, when one is running.
     recorder: Option<recorder::Recording>,
     /// Volt Recorder: the player's settings (loaded once, saved on change).
@@ -4068,17 +4071,17 @@ impl Game<'_> {
         // the chosen ring around the player random-tick (crops, fire, leaf
         // decay...), so huge far-away farms stop costing CPU every game tick.
         // Scheduled ticks, block events and block entities are untouched.
-        let tick_ring = self
-            .settings
-            .extras
-            .block_tick_range
-            .limit()
-            .zip(self.player.as_ref().map(|p| {
-                (
-                    (p.position.x.floor() as i32).div_euclid(16),
-                    (p.position.z.floor() as i32).div_euclid(16),
-                )
-            }));
+        let tick_ring =
+            self.settings
+                .extras
+                .block_tick_range
+                .limit()
+                .zip(self.player.as_ref().map(|p| {
+                    (
+                        (p.position.x.floor() as i32).div_euclid(16),
+                        (p.position.z.floor() as i32).div_euclid(16),
+                    )
+                }));
         let ticking: Vec<_> = self
             .world
             .chunks
@@ -7684,10 +7687,7 @@ impl Game<'_> {
         }
         // Replay Studio: the editor panel is the replay's whole interface,
         // so it draws although the gameplay HUD above stayed hidden.
-        if !show_hud
-            && !self.ui.hide_gui
-            && self.title.is_none()
-            && self.replay_control().is_some()
+        if !show_hud && !self.ui.hide_gui && self.title.is_none() && self.replay_control().is_some()
         {
             horizon_client::hud::inset_overlay(&mut batch, margins, |b| self.draw_replay_hud(b));
         }
@@ -7874,7 +7874,9 @@ impl Game<'_> {
             batch.text(atlas, text, (w - tw) / 2.0, h - 59.0, u32::MAX, true);
         }
         self.gui_layer("minecraft:chat", &mut batch, |g, batch| g.draw_chat(batch));
-        self.gui_layer("minecraft:tab_list", &mut batch, |g, batch| g.draw_tab_list(batch));
+        self.gui_layer("minecraft:tab_list", &mut batch, |g, batch| {
+            g.draw_tab_list(batch)
+        });
         // Screen.extractBlurredBackground blurs the world and HUD, while the
         // screen's background, widgets, toasts and debug overlay stay sharp.
         batch.blur_at = batch.vertices.len() as u32;
@@ -9914,11 +9916,13 @@ impl Game<'_> {
                         .iter()
                         .map(|i| (lerp(i.previous, i.position), "minecraft:item", item.0)),
                 );
-                casters.extend(
-                    self.orbs
-                        .iter()
-                        .map(|o| (lerp(o.previous, o.position), "minecraft:experience_orb", orb.0)),
-                );
+                casters.extend(self.orbs.iter().map(|o| {
+                    (
+                        lerp(o.previous, o.position),
+                        "minecraft:experience_orb",
+                        orb.0,
+                    )
+                }));
             }
             for (pos, id, radius) in casters {
                 let strength = horizon_client::shadows::shadow_params(id).1;
@@ -10021,11 +10025,8 @@ impl Game<'_> {
                     if off_screen(*state) {
                         return true;
                     }
-                    let rel = glam::DVec3::new(
-                        f64::from(p[0]),
-                        f64::from(p[1]),
-                        f64::from(p[2]),
-                    ) - camera;
+                    let rel = glam::DVec3::new(f64::from(p[0]), f64::from(p[1]), f64::from(p[2]))
+                        - camera;
                     if rel.length_squared() > max_be_dist_sq {
                         return false;
                     }
@@ -12892,12 +12893,10 @@ impl Game<'_> {
                     * glam::Mat4::from_rotation_z(roll)
                     * glam::Mat4::from_scale(glam::Vec3::splat(sc));
                 if vm_cfg.vm_classic_animations && using {
-                    local_pose = glam::Mat4::from_translation(glam::Vec3::new(
-                        -0.08 * sign,
-                        0.06,
-                        0.04,
-                    )) * local_pose
-                        * glam::Mat4::from_rotation_y((-18.0 * sign).to_radians());
+                    local_pose =
+                        glam::Mat4::from_translation(glam::Vec3::new(-0.08 * sign, 0.06, 0.04))
+                            * local_pose
+                            * glam::Mat4::from_rotation_y((-18.0 * sign).to_radians());
                 }
             }
             if self.settings.extras.volt_mods.low_shield_fire
@@ -14704,8 +14703,7 @@ impl Game<'_> {
     /// `Screen.extractBlurredBackground` over the panorama or the world and
     /// HUD, when `menuBackgroundBlurriness` is at least 1.
     fn menu_blur(&self) -> Option<f32> {
-        if self.settings.extras.menu_bg_mode
-            == horizon_client::volt_features::MenuBgMode::FastDark
+        if self.settings.extras.menu_bg_mode == horizon_client::volt_features::MenuBgMode::FastDark
         {
             return None;
         }
@@ -14883,9 +14881,7 @@ impl Game<'_> {
                 Screen::Chat => self.close_chat(chat::ChatExit::Intentional),
                 Screen::Win => self.close_win_screen()?,
                 Screen::DebugOptions => self.close_debug_options(),
-                Screen::Mod if self.native_mod_screen.is_some() => {
-                    self.close_native_mod_screen()
-                }
+                Screen::Mod if self.native_mod_screen.is_some() => self.close_native_mod_screen(),
                 Screen::Mod => self.close_mod_screen(true),
             },
             KeyCode::Digit1
@@ -15416,7 +15412,12 @@ impl Game<'_> {
     }
 }
 impl Game<'_> {
-    pub(crate) fn window_event_impl(&mut self, event_loop: &ActiveEventLoop, id: WindowId, mut event: WindowEvent) {
+    pub(crate) fn window_event_impl(
+        &mut self,
+        event_loop: &ActiveEventLoop,
+        id: WindowId,
+        mut event: WindowEvent,
+    ) {
         if self.window.as_ref().is_none_or(|w| w.id() != id) {
             return;
         }
@@ -16368,7 +16369,8 @@ impl Game<'_> {
                             return Ok(());
                         }
                     }
-                    if pressed && self.volt_mod_input(&horizon_client::keybinds::mouse_name(button)) {
+                    if pressed && self.volt_mod_input(&horizon_client::keybinds::mouse_name(button))
+                    {
                         return Ok(());
                     }
                     if matches!(self.screen, Screen::Inventory | Screen::Creative)
@@ -16536,9 +16538,7 @@ impl Game<'_> {
                 }
                 // The debug options screen takes every key: Escape closes
                 // it, the rest edits its search box (game/debug_options.rs).
-                WindowEvent::KeyboardInput { event, .. }
-                    if self.screen == Screen::DebugOptions =>
-                {
+                WindowEvent::KeyboardInput { event, .. } if self.screen == Screen::DebugOptions => {
                     self.debug_options_key(&event)
                 }
                 // ConfirmScreen.keyPressed: Escape answers no.
@@ -17613,6 +17613,7 @@ impl<'a> Game<'a> {
             waypoint_styles: prepared.waypoint_styles,
             waypoints: Default::default(),
             locator_camera: None,
+            voice: Default::default(),
             recorder: None,
             // The game runs chdir'ed into its data dir (like `screenshots`
             // and `replays`): recorder paths are relative to it too.
@@ -18651,7 +18652,11 @@ fn load_resources(
                 &render.sprite_mips,
                 (&forcefield.2, forcefield.0),
             )
-            .with_animations(&render.animations, render.sprite_size, &render.sprite_mips);
+            .with_animations(
+                &render.animations,
+                render.sprite_size,
+                &render.sprite_mips,
+            );
             render.pixels = Vec::new();
             prepared
         });

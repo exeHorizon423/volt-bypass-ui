@@ -1,0 +1,16 @@
+name: VoltVoice
+main: dev.volt.voice.plugin.VoltVoicePlugin
+version: ${version}
+api-version: '26.3'
+description: Proximity and group voice chat for the VOLT launcher.
+author: VOLT
+commands:
+  voltvoice:
+    description: VoltVoice administration
+    usage: /<command> <reload|status>
+    permission: voltvoice.admin
+    aliases: [vvoice]
+permissions:
+  voltvoice.admin:
+    description: Use /voltvoice reload and /voltvoice status
+    default: op

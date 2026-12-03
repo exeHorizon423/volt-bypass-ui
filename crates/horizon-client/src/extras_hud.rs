@@ -308,7 +308,7 @@ pub fn draw_minimap(
         ]
     };
     let show_all_cardinals = size >= 84.0;
-    for (i, (label, ( vx, vy), col)) in cardinals.into_iter().enumerate() {
+    for (i, (label, (vx, vy), col)) in cardinals.into_iter().enumerate() {
         if i > 0 && !show_all_cardinals {
             continue;
         }
@@ -393,7 +393,13 @@ pub fn draw_world_waypoints(
             let rad = 4.2 * wp.scale;
             {
                 let mut ab = HudAtlasBatch { batch, atlas };
-                draw_diamond(&mut ab, p.screen_x, p.screen_y, rad + 1.2, rgba(0, 0, 0, 210));
+                draw_diamond(
+                    &mut ab,
+                    p.screen_x,
+                    p.screen_y,
+                    rad + 1.2,
+                    rgba(0, 0, 0, 210),
+                );
                 draw_diamond(&mut ab, p.screen_x, p.screen_y, rad, rgba(r, g, b, 245));
                 draw_diamond(
                     &mut ab,
@@ -476,7 +482,14 @@ pub fn waypoint_hud_button_rect(screen_w: f32, _screen_h: f32) -> [f32; 4] {
 pub fn draw_waypoint_hud_button(batch: &mut HudBatch, atlas: &HudAtlas, rect: [f32; 4]) {
     let [x, y, w, h] = rect;
     batch.fill(atlas, x, y, w, h, rgba(220, 38, 38, 215));
-    batch.fill(atlas, x + 1.0, y + 1.0, w - 2.0, h - 2.0, rgba(14, 15, 20, 225));
+    batch.fill(
+        atlas,
+        x + 1.0,
+        y + 1.0,
+        w - 2.0,
+        h - 2.0,
+        rgba(14, 15, 20, 225),
+    );
     let label = "+WP";
     let tw = HudBatch::text_width(atlas, label);
     batch.text(
@@ -575,7 +588,14 @@ pub fn draw_volt_perf_hud(
         let h = 14.0;
         let (x, y) = corners.place(d.corner, w, h);
         batch.fill(atlas, x, y, w, h, rgba(220, 20, 60, 210));
-        batch.fill(atlas, x + 1.0, y + 1.0, w - 2.0, h - 2.0, rgba(11, 11, 16, 232));
+        batch.fill(
+            atlas,
+            x + 1.0,
+            y + 1.0,
+            w - 2.0,
+            h - 2.0,
+            rgba(11, 11, 16, 232),
+        );
         batch.text(atlas, &line, x + 4.0, y + 3.0, fps_col, true);
         return;
     }
@@ -594,7 +614,11 @@ pub fn draw_volt_perf_hud(
     );
     let l4 = format!(
         "CAP {} ({})  IDLE {}s",
-        if d.cap >= 260 { "-".to_string() } else { d.cap.to_string() },
+        if d.cap >= 260 {
+            "-".to_string()
+        } else {
+            d.cap.to_string()
+        },
         d.cap_reason,
         d.idle_s
     );
@@ -608,10 +632,31 @@ pub fn draw_volt_perf_hud(
     let (x, y) = corners.place(d.corner, w, h);
 
     batch.fill(atlas, x, y, w, h, rgba(220, 20, 60, 220));
-    batch.fill(atlas, x + 1.0, y + 1.0, w - 2.0, h - 2.0, rgba(10, 10, 15, 236));
+    batch.fill(
+        atlas,
+        x + 1.0,
+        y + 1.0,
+        w - 2.0,
+        h - 2.0,
+        rgba(10, 10, 15, 236),
+    );
     batch.text(atlas, &l1, x + 5.0, y + 4.0, fps_col, true);
-    batch.text(atlas, &l2, x + 5.0, y + 14.0, rgba(228, 228, 238, 255), true);
-    batch.text(atlas, &l3, x + 5.0, y + 24.0, rgba(176, 176, 196, 255), true);
+    batch.text(
+        atlas,
+        &l2,
+        x + 5.0,
+        y + 14.0,
+        rgba(228, 228, 238, 255),
+        true,
+    );
+    batch.text(
+        atlas,
+        &l3,
+        x + 5.0,
+        y + 24.0,
+        rgba(176, 176, 196, 255),
+        true,
+    );
     let cap_col = if d.cap_reason == "-" {
         rgba(176, 176, 196, 255)
     } else {
@@ -643,7 +688,14 @@ pub fn draw_volt_perf_hud(
         };
         let bx = gx + i as f32 * bar_step;
         if bx + bar_step <= gx + gw + 0.5 {
-            batch.fill(atlas, bx, gy + graph_h - bh, (bar_step - 0.5).max(1.0), bh, col);
+            batch.fill(
+                atlas,
+                bx,
+                gy + graph_h - bh,
+                (bar_step - 0.5).max(1.0),
+                bh,
+                col,
+            );
         }
     }
 }

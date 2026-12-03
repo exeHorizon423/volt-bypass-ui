@@ -137,10 +137,9 @@ impl Game<'_> {
             return;
         }
         let started = Instant::now();
-        match cfg
-            .build_runtime()
-            .and_then(|(prepared, constants)| renderer.set_native_shader_pack(Some((prepared, constants))))
-        {
+        match cfg.build_runtime().and_then(|(prepared, constants)| {
+            renderer.set_native_shader_pack(Some((prepared, constants)))
+        }) {
             Ok(labels) => {
                 self.native_shaders.volt_fingerprint = Some(fp);
                 self.native_shaders.volt_built_at = Some(now);

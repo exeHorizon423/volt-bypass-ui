@@ -914,9 +914,7 @@ fn login_and_configure(
             }),
         )?;
     }
-    if is_horizon
-        && let Some(hash) = sync.content_identity
-    {
+    if is_horizon && let Some(hash) = sync.content_identity {
         send(
             c,
             cfg::Clientbound::CustomPayload(cfg::CustomPayload {

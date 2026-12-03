@@ -62,11 +62,9 @@ impl Game<'_> {
         if self.pack_shadow_casters.0 {
             return false;
         }
-        culler.occluded(
-            min.map(|v| v - 0.05),
-            max.map(|v| v + 0.05),
-            |pos| self.occluder_at(culler, pos),
-        )
+        culler.occluded(min.map(|v| v - 0.05), max.map(|v| v + 0.05), |pos| {
+            self.occluder_at(culler, pos)
+        })
     }
 
     /// Use complete generated geometry so equipment, animation and custom

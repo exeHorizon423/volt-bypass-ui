@@ -111,6 +111,7 @@ mod lod;
 mod native_material;
 mod native_pack;
 mod native_post;
+pub mod native_render;
 mod native_sky;
 mod occlusion;
 mod oit;
@@ -118,7 +119,6 @@ mod oit_features;
 #[cfg(any(target_os = "android", test))]
 mod opaque_output;
 mod pack_atlas;
-pub mod native_render;
 pub mod pack_draw;
 mod pack_entities;
 mod pack_hand;
@@ -766,7 +766,12 @@ pub struct Renderer {
     /// first, so the render thread never waits on the GPU for a video
     /// frame (the old synchronous readback froze gameplay while
     /// recording). 0 = mapping, 1 = ready, 2 = failed.
-    video_pending: VecDeque<(wgpu::Buffer, Arc<std::sync::atomic::AtomicU8>, [u32; 2], bool)>,
+    video_pending: VecDeque<(
+        wgpu::Buffer,
+        Arc<std::sync::atomic::AtomicU8>,
+        [u32; 2],
+        bool,
+    )>,
     /// Export buffers ready for reuse: no per-frame allocations.
     video_free: Vec<wgpu::Buffer>,
     /// When the next export frame is due (scheduled cadence: advanced by
@@ -7349,8 +7354,14 @@ impl Renderer {
             let controls_at = frame.hud.controls_at.min(total);
             let size = [self.config.width, self.config.height];
             if self.video_layers.0 {
-                self.hud
-                    .draw_range(&mut encoder, view, &self.depth, frame.hud, size, 0..controls_at);
+                self.hud.draw_range(
+                    &mut encoder,
+                    view,
+                    &self.depth,
+                    frame.hud,
+                    size,
+                    0..controls_at,
+                );
             }
             if self.video_layers.1 {
                 self.hud.draw_range(

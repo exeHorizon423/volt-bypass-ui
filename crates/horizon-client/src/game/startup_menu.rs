@@ -474,6 +474,11 @@ impl Loading {
                 Event::SliderDrag => {
                     self.apply_menu_settings();
                 }
+                Event::Voice(_) => {}
+                Event::RequestMicrophone => {
+                    #[cfg(target_os = "android")]
+                    crate::platform::request_microphone();
+                }
                 Event::Close if self.menu.options.resource_error.is_some() => {}
                 Event::Close => {
                     self.menu.options_open = false;
@@ -518,8 +523,11 @@ impl Loading {
                 Event::OpenShaderOptions => {
                     let macros = horizon_shaders::Macros::standard();
                     let name = self.settings.horizon.shader_pack.clone();
-                    self.settings.shader_options =
-                        super::shader_packs::read_shader_options(&name, &self.settings.language, &macros);
+                    self.settings.shader_options = super::shader_packs::read_shader_options(
+                        &name,
+                        &self.settings.language,
+                        &macros,
+                    );
                 }
                 Event::ShaderOptions => {
                     if let Some(options) = self.settings.shader_options.take() {
@@ -586,7 +594,10 @@ impl Loading {
         let Some(gui) = &self.gui else {
             return false;
         };
-        let events = self.menu.options.key(&mut self.settings, &gui.atlas, key, None);
+        let events = self
+            .menu
+            .options
+            .key(&mut self.settings, &gui.atlas, key, None);
         self.menu_option_events(events);
         true
     }
@@ -909,7 +920,8 @@ impl Loading {
                         }
                         Action::More => self.menu.touch.expanded = !self.menu.touch.expanded,
                         Action::Keyboard => {
-                            if self.menu.options.selected_key.is_some() || crate::platform::active() {
+                            if self.menu.options.selected_key.is_some() || crate::platform::active()
+                            {
                                 // The IME produces text, not a physical keycode
                                 // the binding picker can store.
                                 crate::platform::hide();

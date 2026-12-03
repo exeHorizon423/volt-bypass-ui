@@ -91,7 +91,14 @@ fn norm(v: [f32; 3]) -> [f32; 3] {
 }
 
 fn scenarios() -> Vec<Scenario> {
-    let base = |cam: [f32; 3], time: f32, sun: [f32; 3], day_time: f32, sky: [f32; 3], fog: [f32; 3], rain: f32, thunder: f32| Frame {
+    let base = |cam: [f32; 3],
+                time: f32,
+                sun: [f32; 3],
+                day_time: f32,
+                sky: [f32; 3],
+                fog: [f32; 3],
+                rain: f32,
+                thunder: f32| Frame {
         camera_position: cam,
         time,
         sun_direction: norm(sun),
@@ -222,27 +229,90 @@ fn scenarios() -> Vec<Scenario> {
 }
 
 /// (name, albedo, tint rgb, material tag, translucent, emissive-ish).
-type Surface = (
-    &'static str,
-    [f32; 4],
-    [f32; 3],
-    f32,
-    bool,
-    bool,
-);
+type Surface = (&'static str, [f32; 4], [f32; 3], f32, bool, bool);
 
 /// The tag values `native_material.rs`'s vertex assigns per sprite class.
 const SURFACES: &[Surface] = &[
-    ("stone", [0.50, 0.50, 0.50, 1.0], [1.0, 1.0, 1.0], 1.0, false, false),
-    ("grass", [0.55, 0.55, 0.55, 1.0], [0.57, 0.74, 0.35], 1.0, false, false),
-    ("sand", [0.86, 0.81, 0.64, 1.0], [1.0, 1.0, 1.0], 1.0, false, false),
-    ("snow", [0.97, 0.97, 0.98, 1.0], [1.0, 1.0, 1.0], 1.0, false, false),
-    ("leaves", [0.35, 0.35, 0.35, 1.0], [0.37, 0.60, 0.21], 0.44, false, false),
-    ("water", [0.70, 0.75, 0.85, 0.65], [0.25, 0.46, 0.90], 0.125, true, false),
-    ("glass", [0.90, 0.95, 0.97, 0.35], [1.0, 1.0, 1.0], 0.28, true, false),
-    ("diamond_ore", [0.55, 0.75, 0.78, 1.0], [1.0, 1.0, 1.0], 0.60, false, false),
-    ("glowstone", [0.95, 0.80, 0.45, 1.0], [1.0, 1.0, 1.0], 0.76, false, true),
-    ("iron_block", [0.84, 0.83, 0.81, 1.0], [1.0, 1.0, 1.0], 0.90, false, false),
+    (
+        "stone",
+        [0.50, 0.50, 0.50, 1.0],
+        [1.0, 1.0, 1.0],
+        1.0,
+        false,
+        false,
+    ),
+    (
+        "grass",
+        [0.55, 0.55, 0.55, 1.0],
+        [0.57, 0.74, 0.35],
+        1.0,
+        false,
+        false,
+    ),
+    (
+        "sand",
+        [0.86, 0.81, 0.64, 1.0],
+        [1.0, 1.0, 1.0],
+        1.0,
+        false,
+        false,
+    ),
+    (
+        "snow",
+        [0.97, 0.97, 0.98, 1.0],
+        [1.0, 1.0, 1.0],
+        1.0,
+        false,
+        false,
+    ),
+    (
+        "leaves",
+        [0.35, 0.35, 0.35, 1.0],
+        [0.37, 0.60, 0.21],
+        0.44,
+        false,
+        false,
+    ),
+    (
+        "water",
+        [0.70, 0.75, 0.85, 0.65],
+        [0.25, 0.46, 0.90],
+        0.125,
+        true,
+        false,
+    ),
+    (
+        "glass",
+        [0.90, 0.95, 0.97, 0.35],
+        [1.0, 1.0, 1.0],
+        0.28,
+        true,
+        false,
+    ),
+    (
+        "diamond_ore",
+        [0.55, 0.75, 0.78, 1.0],
+        [1.0, 1.0, 1.0],
+        0.60,
+        false,
+        false,
+    ),
+    (
+        "glowstone",
+        [0.95, 0.80, 0.45, 1.0],
+        [1.0, 1.0, 1.0],
+        0.76,
+        false,
+        true,
+    ),
+    (
+        "iron_block",
+        [0.84, 0.83, 0.81, 1.0],
+        [1.0, 1.0, 1.0],
+        0.90,
+        false,
+        false,
+    ),
 ];
 
 const DISTANCES: &[[f32; 3]] = &[[3.0, -1.5, 4.0], [18.0, 6.0, -24.0], [120.0, -10.0, 160.0]];
@@ -407,9 +477,7 @@ fn volt_shader_profiles_execute_sanely_on_real_gpu() {
 
             for s in &scenarios {
                 let input_bytes: Vec<u8> = match stage.kind {
-                    StageKind::Material => {
-                        bytemuck::cast_slice(&material_inputs(s)).to_vec()
-                    }
+                    StageKind::Material => bytemuck::cast_slice(&material_inputs(s)).to_vec(),
                     _ => bytemuck::cast_slice(&sky_inputs(s)).to_vec(),
                 };
                 let count = match stage.kind {
@@ -479,7 +547,8 @@ fn volt_shader_profiles_execute_sanely_on_real_gpu() {
                 }
                 encoder.copy_buffer_to_buffer(&output, 0, &read, 0, size);
                 queue.submit([encoder.finish()]);
-                read.slice(..).map_async(wgpu::MapMode::Read, |r| r.unwrap());
+                read.slice(..)
+                    .map_async(wgpu::MapMode::Read, |r| r.unwrap());
                 device.poll(wgpu::PollType::wait_indefinitely()).unwrap();
                 let values: Vec<[f32; 4]> = {
                     let mapped = read.slice(..).get_mapped_range().unwrap();

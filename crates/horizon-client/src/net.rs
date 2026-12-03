@@ -127,7 +127,9 @@ impl Session {
         resources: PathBuf,
         recorder: Option<Arc<crate::replay::Recorder>>,
     ) -> Self {
-        Self::start(address, name, auth, info, lang, None, None, resources, recorder)
+        Self::start(
+            address, name, auth, info, lang, None, None, resources, recorder,
+        )
     }
     /// `ConnectScreen.startConnecting` for a `transfer`: the cookies the
     /// server stored carry to the new connection (`TransferState`).
@@ -163,7 +165,15 @@ impl Session {
         recorder: Option<Arc<crate::replay::Recorder>>,
     ) -> Self {
         Self::start(
-            "local", name, None, info, lang, Some(pipe), None, resources, recorder,
+            "local",
+            name,
+            None,
+            info,
+            lang,
+            Some(pipe),
+            None,
+            resources,
+            recorder,
         )
     }
     fn start(
@@ -947,11 +957,7 @@ fn pace_replay(
     }
 }
 
-fn feed_replay(
-    path: &Path,
-    send: &Sender<Event>,
-    control: &Arc<crate::replay::Control>,
-) {
+fn feed_replay(path: &Path, send: &Sender<Event>, control: &Arc<crate::replay::Control>) {
     use std::sync::atomic::Ordering::Relaxed;
     let disconnected = |reason: &str| {
         let _ = send.send(Event::Disconnected {
@@ -1026,8 +1032,13 @@ fn feed_replay(
                     }
                 }
                 crate::replay::PHASE_PLAY => {
-                    match pace_replay(control, &mut virtual_ms, &mut last_tick, at, &mut fast_until)
-                    {
+                    match pace_replay(
+                        control,
+                        &mut virtual_ms,
+                        &mut last_tick,
+                        at,
+                        &mut fast_until,
+                    ) {
                         Pace::Go => {}
                         Pace::Restart => continue 'restart,
                         Pace::Exit => {
@@ -1049,7 +1060,8 @@ fn feed_replay(
                         }
                     };
                     match packet {
-                        play::Clientbound::KeepAlive(_) | play::Clientbound::BundleDelimiter(_) => {}
+                        play::Clientbound::KeepAlive(_) | play::Clientbound::BundleDelimiter(_) => {
+                        }
                         // The viewer neither downloads packs nor follows
                         // transfers; the recording already has the result.
                         play::Clientbound::ResourcePackPush(_)
@@ -1071,8 +1083,13 @@ fn feed_replay(
                     }
                 }
                 crate::replay::PHASE_SELF => {
-                    match pace_replay(control, &mut virtual_ms, &mut last_tick, at, &mut fast_until)
-                    {
+                    match pace_replay(
+                        control,
+                        &mut virtual_ms,
+                        &mut last_tick,
+                        at,
+                        &mut fast_until,
+                    ) {
                         Pace::Go => {}
                         Pace::Restart => continue 'restart,
                         Pace::Exit => {

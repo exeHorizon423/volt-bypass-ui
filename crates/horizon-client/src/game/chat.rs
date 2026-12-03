@@ -484,7 +484,11 @@ impl Game<'_> {
         // Content mods' biomes live in data/<ns>/worldgen/biome of the
         // merged root: list every namespace so /locate biome and the
         // worldgen/biome resource arguments accept them too.
-        for ns in std::fs::read_dir(root.join("data")).into_iter().flatten().flatten() {
+        for ns in std::fs::read_dir(root.join("data"))
+            .into_iter()
+            .flatten()
+            .flatten()
+        {
             let Some(ns_name) = ns.file_name().to_str().map(str::to_owned) else {
                 continue;
             };
@@ -496,11 +500,7 @@ impl Game<'_> {
                 .flatten()
                 .flatten()
             {
-                if let Some(n) = e
-                    .file_name()
-                    .to_str()
-                    .and_then(|s| s.strip_suffix(".json"))
-                {
+                if let Some(n) = e.file_name().to_str().and_then(|s| s.strip_suffix(".json")) {
                     reg.biomes.push(format!("{ns_name}:{n}"));
                 }
             }
@@ -1230,7 +1230,10 @@ impl Game<'_> {
             let flip = my_name == "Dinnerbone" || my_name == "Grumm";
             skin_lookup.push((my_name, my_skin, flip));
         }
-        let mut draws = self.ui.chat.layout(batch.height as i32, self.ticks, focused);
+        let mut draws = self
+            .ui
+            .chat
+            .layout(batch.height as i32, self.ticks, focused);
         let mut faces = Vec::new();
         for d in &mut draws {
             if let horizon_client::hud_layout::GuiDraw::Text {
@@ -1248,16 +1251,7 @@ impl Game<'_> {
                 });
                 if let Some((_, skin, flip)) = matched {
                     *x += 10;
-                    horizon_client::tab_list::face(
-                        &mut faces,
-                        skin,
-                        0,
-                        *y,
-                        8,
-                        true,
-                        *flip,
-                        *color,
-                    );
+                    horizon_client::tab_list::face(&mut faces, skin, 0, *y, 8, true, *flip, *color);
                 }
             }
         }

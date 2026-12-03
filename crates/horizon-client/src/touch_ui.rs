@@ -425,7 +425,11 @@ impl TouchUi {
         button(
             b,
             a,
-            if self.virtual_mouse { "Mouse ON" } else { "Mouse" },
+            if self.virtual_mouse {
+                "Mouse ON"
+            } else {
+                "Mouse"
+            },
             b.width - 108.0,
             3.0,
             50.0,
@@ -674,7 +678,10 @@ mod tests {
         // Every drawn tile maps to a key, a debug combo or the F3 latch.
         for row in 0..7 {
             for col in 0..4 {
-                let p = [3.0 + col as f32 * 50.0 + 10.0, 27.0 + row as f32 * 24.0 + 10.0];
+                let p = [
+                    3.0 + col as f32 * 50.0 + 10.0,
+                    27.0 + row as f32 * 24.0 + 10.0,
+                ];
                 assert!(
                     u.action(480.0, 240.0, p, true).is_some(),
                     "tile {row},{col} produced no action"

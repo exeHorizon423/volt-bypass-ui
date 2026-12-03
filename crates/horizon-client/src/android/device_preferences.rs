@@ -59,9 +59,9 @@ impl Settings {
     /// running at now (unknown parts are simply left out).
     pub fn refresh_caption(refresh: Option<(f32, f32)>) -> String {
         match refresh {
-            Some((max, now)) if max > now + 1.0 => format!(
-                "This screen tops out at {max:.0} Hz and is running at {now:.0} Hz now"
-            ),
+            Some((max, now)) if max > now + 1.0 => {
+                format!("This screen tops out at {max:.0} Hz and is running at {now:.0} Hz now")
+            }
             Some((max, _)) => format!("This screen is running at its maximum, {max:.0} Hz"),
             None => "Request the screen's highest refresh rate, not the 60 Hz default".into(),
         }

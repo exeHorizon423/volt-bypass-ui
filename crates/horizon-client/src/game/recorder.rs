@@ -156,7 +156,9 @@ impl Recording {
         let worker = std::thread::Builder::new()
             .name("volt-recorder".into())
             .spawn(move || {
-                let note = work(&frames, &audio_rx, &stopped, &clip_flag, &us, &out_dir, opts);
+                let note = work(
+                    &frames, &audio_rx, &stopped, &clip_flag, &us, &out_dir, opts,
+                );
                 horizon_client::audio::tap::clear();
                 note
             })
@@ -225,7 +227,10 @@ fn file_name(prefix: &str) -> String {
     let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
     let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
     let mp = (5 * doy + 2) / 153;
-    let (d, m) = (doy - (153 * mp + 2) / 5 + 1, if mp < 10 { mp + 3 } else { mp - 9 });
+    let (d, m) = (
+        doy - (153 * mp + 2) / 5 + 1,
+        if mp < 10 { mp + 3 } else { mp - 9 },
+    );
     let y = yoe + era * 400 + i64::from(m <= 2);
     format!(
         "{prefix}-{y:04}-{m:02}-{d:02}-{:02}{:02}{:02}.mp4",
@@ -360,10 +365,8 @@ mod android {
                             if !buf.is_null() {
                                 let at = info.offset.max(0) as usize;
                                 let len = (info.size as usize).min(cap.saturating_sub(at));
-                                let data = unsafe {
-                                    std::slice::from_raw_parts(buf.add(at), len)
-                                }
-                                .to_vec();
+                                let data = unsafe { std::slice::from_raw_parts(buf.add(at), len) }
+                                    .to_vec();
                                 self.packets.push_back(Packet {
                                     data,
                                     pts_us: info.presentation_time_us,
@@ -638,12 +641,17 @@ mod android {
         };
         let v_track = unsafe { (lib.mux_track)(muxer, video.format) };
         if v_track < 0 {
-            return finish(muxer, fd, false, Err("the muxer rejected the video track".into()));
+            return finish(
+                muxer,
+                fd,
+                false,
+                Err("the muxer rejected the video track".into()),
+            );
         }
         let a_track = match &audio {
-            Some(a) if !a.format.is_null() && !a.packets.is_empty() => {
-                unsafe { (lib.mux_track)(muxer, a.format) }
-            }
+            Some(a) if !a.format.is_null() && !a.packets.is_empty() => unsafe {
+                (lib.mux_track)(muxer, a.format)
+            },
             _ => -1,
         };
         if unsafe { (lib.mux_start)(muxer) } != 0 {
@@ -661,7 +669,9 @@ mod android {
         for p in &video.packets {
             write(v_track, p);
         }
-        if a_track >= 0 && let Some(a) = audio {
+        if a_track >= 0
+            && let Some(a) = audio
+        {
             for p in a.packets.iter().filter(|p| p.pts_us >= base_pts) {
                 write(a_track, p);
             }
@@ -893,8 +903,7 @@ mod android {
                 recorded_us.store(last_pts.max(0) as u64, Ordering::Relaxed);
                 if stream.is_none()
                     && !video.format.is_null()
-                    && (audio.as_ref().is_some_and(|a| !a.format.is_null())
-                        || last_pts > 700_000)
+                    && (audio.as_ref().is_some_and(|a| !a.format.is_null()) || last_pts > 700_000)
                 {
                     match Stream::open(&lib, &stream_path, &video, audio.as_ref()) {
                         Ok(s) => stream = Some(s),

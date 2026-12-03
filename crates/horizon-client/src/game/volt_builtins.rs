@@ -66,19 +66,33 @@ impl Game<'_> {
     /// Options > Mods rows, after the woven and bundled mods' rows.
     pub(super) fn volt_builtins_list(&self, mods: &mut Vec<NativeMod>) {
         self.volt_builtins_load();
-        let row = |id: &str, name: &str, version: &str, description: &str,
-                   keys: Vec<[String; 3]>| NativeMod {
-            id: id.into(),
-            title: format!("{name} {version}"),
-            description: description.into(),
-            keys,
-        };
-        mods.push(row(nea::ID, nea::NAME, nea::VERSION, nea::DESCRIPTION, vec![[
-            "toggle".into(),
-            "Toggle animations".into(),
-            "key.keyboard.unknown".into(),
-        ]]));
-        mods.push(row(subtle::ID, subtle::NAME, subtle::VERSION, subtle::DESCRIPTION, vec![]));
+        let row =
+            |id: &str, name: &str, version: &str, description: &str, keys: Vec<[String; 3]>| {
+                NativeMod {
+                    id: id.into(),
+                    title: format!("{name} {version}"),
+                    description: description.into(),
+                    keys,
+                }
+            };
+        mods.push(row(
+            nea::ID,
+            nea::NAME,
+            nea::VERSION,
+            nea::DESCRIPTION,
+            vec![[
+                "toggle".into(),
+                "Toggle animations".into(),
+                "key.keyboard.unknown".into(),
+            ]],
+        ));
+        mods.push(row(
+            subtle::ID,
+            subtle::NAME,
+            subtle::VERSION,
+            subtle::DESCRIPTION,
+            vec![],
+        ));
         mods.push(row(
             gestures::ID,
             gestures::NAME,
@@ -129,11 +143,26 @@ impl Game<'_> {
         if id == nea::ID {
             let mut f = nea::flags();
             let (key, v) = match button {
-                0 => { f.enabled = !f.enabled; ("enabled", f.enabled) }
-                1 => { f.eating = !f.eating; ("eating", f.eating) }
-                2 => { f.maps = !f.maps; ("maps", f.maps) }
-                3 => { f.climbing = !f.climbing; ("climbing", f.climbing) }
-                4 => { f.boats = !f.boats; ("boats", f.boats) }
+                0 => {
+                    f.enabled = !f.enabled;
+                    ("enabled", f.enabled)
+                }
+                1 => {
+                    f.eating = !f.eating;
+                    ("eating", f.eating)
+                }
+                2 => {
+                    f.maps = !f.maps;
+                    ("maps", f.maps)
+                }
+                3 => {
+                    f.climbing = !f.climbing;
+                    ("climbing", f.climbing)
+                }
+                4 => {
+                    f.boats = !f.boats;
+                    ("boats", f.boats)
+                }
                 _ => return,
             };
             nea::set_flags(f);
@@ -141,12 +170,24 @@ impl Game<'_> {
         } else if id == subtle::ID {
             let mut f = subtle::flags();
             match button {
-                0 => { f.enabled = !f.enabled; }
-                1 => { f.sparks = !f.sparks; }
-                2 => { f.dust = !f.dust; }
-                3 => { f.burning = !f.burning; }
-                4 => { f.slimes = !f.slimes; }
-                5 => { f.density = (f.density + 1) % 3; }
+                0 => {
+                    f.enabled = !f.enabled;
+                }
+                1 => {
+                    f.sparks = !f.sparks;
+                }
+                2 => {
+                    f.dust = !f.dust;
+                }
+                3 => {
+                    f.burning = !f.burning;
+                }
+                4 => {
+                    f.slimes = !f.slimes;
+                }
+                5 => {
+                    f.density = (f.density + 1) % 3;
+                }
                 _ => return,
             }
             subtle::set_flags(f);
@@ -311,14 +352,9 @@ impl Game<'_> {
             if m.is_on_fire() {
                 subtle::burning_mob(particles, feet, m.kind.width, m.kind.height);
             }
-            if subtle::is_slime(&m.kind.id)
-                && m.on_ground
-                && m.limb_speed > 0.01
-            {
+            if subtle::is_slime(&m.kind.id) && m.on_ground && m.limb_speed > 0.01 {
                 subtle::slime_trail(particles, feet, m.kind.width);
             }
         }
     }
-
 }
-

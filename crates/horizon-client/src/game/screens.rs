@@ -95,11 +95,25 @@ fn pause_buttons(
             2,
             true,
         ),
-        (x0 + 4.0, y0 + 170.0 + down, 204.0, "volt.settings.button", 14, true),
+        (
+            x0 + 4.0,
+            y0 + 170.0 + down,
+            204.0,
+            "volt.settings.button",
+            14,
+            true,
+        ),
         // Controls one tap from the game. Vanilla reaches key binds through
         // Options > Controls, which players on a phone could not find - the
         // reported "no controls in the game dashboard".
-        (x0 + 4.0, y0 + 194.0 + down, 204.0, "options.controls", 15, true),
+        (
+            x0 + 4.0,
+            y0 + 194.0 + down,
+            204.0,
+            "options.controls",
+            15,
+            true,
+        ),
     ]);
     v
 }
@@ -294,12 +308,8 @@ impl Game<'_> {
                 self.capture(true);
             }
             Some(1) => self.open_options(false),
-            Some(15) => {
-                self.open_options_at(false, horizon_client::options_ui::Page::Controls)
-            }
-            Some(14) => {
-                self.open_options_at(false, horizon_client::options_ui::Page::VoltGlass)
-            }
+            Some(15) => self.open_options_at(false, horizon_client::options_ui::Page::Controls),
+            Some(14) => self.open_options_at(false, horizon_client::options_ui::Page::VoltGlass),
             Some(3) => self.open_stats(),
             Some(4) => self.open_advancements(true),
             Some(9) => self.open_world_options(),

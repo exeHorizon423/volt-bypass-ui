@@ -506,17 +506,13 @@ fn pojav_box(
         .get("dynamicX")
         .and_then(Value::as_str)
         .and_then(|s| eval_dynamic_expr(s, &vars, ref_w))
-        .or_else(|| {
-            find_coord(obj, X_KEYS, 0).map(|raw| resolve_axis_px(raw, ref_w))
-        })
+        .or_else(|| find_coord(obj, X_KEYS, 0).map(|raw| resolve_axis_px(raw, ref_w)))
         .unwrap_or_else(|| spread_fallback(ref_w, raw_w, seed, true));
     let y = obj
         .get("dynamicY")
         .and_then(Value::as_str)
         .and_then(|s| eval_dynamic_expr(s, &vars, ref_h))
-        .or_else(|| {
-            find_coord(obj, Y_KEYS, 1).map(|raw| resolve_axis_px(raw, ref_h))
-        })
+        .or_else(|| find_coord(obj, Y_KEYS, 1).map(|raw| resolve_axis_px(raw, ref_h)))
         .unwrap_or_else(|| spread_fallback(ref_h, raw_h, seed, false));
     (x, y, raw_w, raw_h)
 }
@@ -579,10 +575,8 @@ fn parse_pojav_button(
         tokens.push("key.keyboard.unknown".to_owned());
     }
 
-    let (x, y, bw, bh) =
-        override_box.unwrap_or_else(|| {
-            pojav_box(obj, ref_w, ref_h, dp_px, px_scale, scaled_at, seed)
-        });
+    let (x, y, bw, bh) = override_box
+        .unwrap_or_else(|| pojav_box(obj, ref_w, ref_h, dp_px, px_scale, scaled_at, seed));
     let norm_h = (bh / ref_h).clamp(0.025, 0.55);
     let width_ratio = (bw / bh.max(1.0)).clamp(0.2, 8.0);
     let cx = ((x + bw * 0.5) / ref_w).clamp(0.01, 0.99);
@@ -693,7 +687,11 @@ fn import_fcl(v: &Value, title: String) -> Result<ImportedControlLayout, String>
                 .is_none_or(|vis| !vis.eq_ignore_ascii_case("INVISIBLE"));
             let gid = (idx + 1) as u16;
             let data = g.get("viewData").unwrap_or(g);
-            groups.push(((!visible_by_default).then_some(gid), data, visible_by_default));
+            groups.push((
+                (!visible_by_default).then_some(gid),
+                data,
+                visible_by_default,
+            ));
         }
         // Parse buttons with group bindings
         for (drawer_parent, data, visible_by_default) in &groups {
@@ -748,9 +746,7 @@ fn parse_fcl_view_data(
             if custom_buttons.len() >= MAX_CUSTOM_BUTTONS {
                 break;
             }
-            if let Some(mut parsed) =
-                parse_fcl_button(btn, group_id_map, custom_buttons.len())
-            {
+            if let Some(mut parsed) = parse_fcl_button(btn, group_id_map, custom_buttons.len()) {
                 parsed.drawer_parent = drawer_parent;
                 custom_buttons.push(parsed);
             }
@@ -1057,7 +1053,12 @@ fn parse_zalith_layer(
         && let Some(stick) = sticks.first()
     {
         let (cx, cy, _, norm_h) = parse_zalith_rect(stick, 0.28, 0);
-        let opacity = normalize_opacity(stick.get("alpha").or_else(|| stick.get("opacity")).and_then(Value::as_f64));
+        let opacity = normalize_opacity(
+            stick
+                .get("alpha")
+                .or_else(|| stick.get("opacity"))
+                .and_then(Value::as_f64),
+        );
         *joystick = Some((
             Placement {
                 center: [cx, cy],
@@ -1111,7 +1112,11 @@ fn parse_zalith_rect(obj: &Value, fallback_h: f32, seed: usize) -> (f32, f32, f3
     } else {
         normalize_coord(rh, REF_HEIGHT_DP).clamp(0.025, 0.55)
     };
-    let norm_h = if norm_h.is_finite() { norm_h } else { fallback_h };
+    let norm_h = if norm_h.is_finite() {
+        norm_h
+    } else {
+        fallback_h
+    };
 
     // ---- position ----
     // Zalith 2 stores it nested: `position: {x, y}` on 0..=10000, where the
@@ -1159,9 +1164,8 @@ fn parse_zalith_rect(obj: &Value, fallback_h: f32, seed: usize) -> (f32, f32, f3
         .map(|px| (px / REF_HEIGHT_DP).clamp(0.0, 1.0))
         .or_else(|| zl2_free("y"))
         .or_else(|| {
-            find_coord(obj, Y_KEYS, 1).map(|raw| {
-                (resolve_axis_px(raw, REF_HEIGHT_DP) / REF_HEIGHT_DP).clamp(0.0, 1.0)
-            })
+            find_coord(obj, Y_KEYS, 1)
+                .map(|raw| (resolve_axis_px(raw, REF_HEIGHT_DP) / REF_HEIGHT_DP).clamp(0.0, 1.0))
         })
         .unwrap_or_else(|| 0.14 + (seed % 8) as f32 * 0.09);
 
@@ -1441,7 +1445,10 @@ fn assemble_imported_settings(
         let mut seen: Vec<(i32, i32)> = Vec::with_capacity(custom_buttons.len());
         for b in &custom_buttons {
             let c = b.layouts[0].center;
-            let key = ((c[0] * 1000.0).round() as i32, (c[1] * 1000.0).round() as i32);
+            let key = (
+                (c[0] * 1000.0).round() as i32,
+                (c[1] * 1000.0).round() as i32,
+            );
             if !seen.contains(&key) {
                 seen.push(key);
             }
@@ -1481,16 +1488,45 @@ fn parse_visibility_mode(v: Option<&Value>) -> (bool, bool) {
 /// (`position.x`, `layout.x`, ...), so a format we have never seen still
 /// yields coordinates instead of silently collapsing to the fallback grid.
 const X_KEYS: &[&str] = &[
-    "dynamicX", "x", "xPosition", "positionX", "position_x", "centerX", "center_x",
-    "left", "offsetX", "offset_x", "posX", "pos_x", "layoutX",
+    "dynamicX",
+    "x",
+    "xPosition",
+    "positionX",
+    "position_x",
+    "centerX",
+    "center_x",
+    "left",
+    "offsetX",
+    "offset_x",
+    "posX",
+    "pos_x",
+    "layoutX",
 ];
 const Y_KEYS: &[&str] = &[
-    "dynamicY", "y", "yPosition", "positionY", "position_y", "centerY", "center_y",
-    "top", "offsetY", "offset_y", "posY", "pos_y", "layoutY",
+    "dynamicY",
+    "y",
+    "yPosition",
+    "positionY",
+    "position_y",
+    "centerY",
+    "center_y",
+    "top",
+    "offsetY",
+    "offset_y",
+    "posY",
+    "pos_y",
+    "layoutY",
 ];
 /// Objects worth looking inside for a position, besides the button itself.
 const POSITION_CONTAINERS: &[&str] = &[
-    "position", "pos", "layout", "rect", "bounds", "placement", "location", "transform",
+    "position",
+    "pos",
+    "layout",
+    "rect",
+    "bounds",
+    "placement",
+    "location",
+    "transform",
 ];
 
 /// Turn an unknown-unit coordinate into a pixel offset on one axis.
@@ -2229,9 +2265,7 @@ impl ExprParser<'_> {
         } else if rest.len() >= 2 && rest[..2].eq_ignore_ascii_case(b"px") {
             self.pos += 2;
             value * self.vars.px_scale
-        } else if rest.first() == Some(&b'%')
-            && !rest.get(1).is_some_and(|c| c.is_ascii_digit())
-        {
+        } else if rest.first() == Some(&b'%') && !rest.get(1).is_some_and(|c| c.is_ascii_digit()) {
             self.pos += 1;
             value * self.axis_len / 100.0
         } else {
@@ -2344,7 +2378,13 @@ pub fn list_presets(root_home: &Path) -> Vec<PresetEntry> {
                 .ok()
                 .and_then(|m| m.modified().ok())
                 .unwrap_or(std::time::UNIX_EPOCH);
-            Some((modified, PresetEntry { slug, meta: imported }))
+            Some((
+                modified,
+                PresetEntry {
+                    slug,
+                    meta: imported,
+                },
+            ))
         })
         .collect();
     items.sort_by(|a, b| b.0.cmp(&a.0));
@@ -2406,7 +2446,11 @@ pub fn eval_position_formula(
         px_scale: 1.0 / 2.75,
         preferred_scale: 100.0,
     };
-    let axis = if horizontal { REF_WIDTH_DP } else { REF_HEIGHT_DP };
+    let axis = if horizontal {
+        REF_WIDTH_DP
+    } else {
+        REF_HEIGHT_DP
+    };
     let v = eval_dynamic_expr(expr, &vars, axis)?;
     let center = if horizontal {
         (v + vars.btn_w * 0.5) / REF_WIDTH_DP
@@ -2747,9 +2791,7 @@ mod tests {
             let mut writer = zip::ZipWriter::new(Cursor::new(&mut zip_bytes));
             let opts = zip::write::SimpleFileOptions::default();
             writer.start_file("manifest.json", opts).unwrap();
-            writer
-                .write_all(br#"{"name":"Zalith Pack"}"#)
-                .unwrap();
+            writer.write_all(br#"{"name":"Zalith Pack"}"#).unwrap();
             writer.start_file("controls/layout.json", opts).unwrap();
             writer
                 .write_all(&serde_json::to_vec(&zalith).unwrap())
@@ -2786,8 +2828,7 @@ mod tests {
                 { "name": "C", "width": 50.0, "height": 50.0, "keycodes": [69] },
             ],
         });
-        let imported =
-            import_bytes(&serde_json::to_vec(&pojav).unwrap(), "NoPos.json").unwrap();
+        let imported = import_bytes(&serde_json::to_vec(&pojav).unwrap(), "NoPos.json").unwrap();
         let centers: Vec<[f32; 2]> = imported
             .settings
             .custom_buttons
@@ -2849,8 +2890,7 @@ mod tests {
                   "dynamicY": "dip(10) * 2" },
             ],
         });
-        let imported =
-            import_bytes(&serde_json::to_vec(&pojav).unwrap(), "dyn.json").unwrap();
+        let imported = import_bytes(&serde_json::to_vec(&pojav).unwrap(), "dyn.json").unwrap();
         let centers: Vec<[f32; 2]> = imported
             .settings
             .custom_buttons
@@ -2876,8 +2916,16 @@ mod tests {
         }
         // The left-hand pair and the right-hand pair must actually be on
         // opposite sides, not nudged into the same half.
-        assert!(centers[0][0] < 0.4, "Keyboard should be on the left: {:?}", centers[0]);
-        assert!(centers[4][0] > 0.6, "Mouse should be on the right: {:?}", centers[4][0]);
+        assert!(
+            centers[0][0] < 0.4,
+            "Keyboard should be on the left: {:?}",
+            centers[0]
+        );
+        assert!(
+            centers[4][0] > 0.6,
+            "Mouse should be on the right: {:?}",
+            centers[4][0]
+        );
     }
 
     /// Every button at the same spot is the extreme of "the controls are
@@ -2896,7 +2944,8 @@ mod tests {
         let imported = import_bytes(&serde_json::to_vec(&stacked).unwrap(), "stack.json").unwrap();
         assert_eq!(imported.meta.buttons, 4);
         assert_eq!(
-            imported.meta.distinct, 4,
+            imported.meta.distinct,
+            4,
             "coincident controls must not share a slot: {:?}",
             imported
                 .settings
@@ -2940,7 +2989,10 @@ mod tests {
             hi - lo > 0.8,
             "a squeezed layout must fill the screen width, got {xs:?}"
         );
-        assert!(hi > 0.9, "the right-hand control must reach the right edge: {xs:?}");
+        assert!(
+            hi > 0.9,
+            "the right-hand control must reach the right edge: {xs:?}"
+        );
     }
 
     /// Zalith Launcher 2 layout: `editorVersion` + `layers`, geometry nested
@@ -2998,10 +3050,26 @@ mod tests {
             .collect();
         assert_eq!(centers.len(), 4, "all four ZL2 buttons must import");
         // 1200/10000 = 0.12 of free space -> left side; 9000/10000 -> right.
-        assert!(centers[0][0] < 0.35, "W should be on the left: {:?}", centers[0]);
-        assert!(centers[1][0] < 0.35, "S should be on the left: {:?}", centers[1]);
-        assert!(centers[2][0] > 0.65, "Jump should be on the right: {:?}", centers[2]);
-        assert!(centers[3][0] > 0.65, "Attack should be on the right: {:?}", centers[3]);
+        assert!(
+            centers[0][0] < 0.35,
+            "W should be on the left: {:?}",
+            centers[0]
+        );
+        assert!(
+            centers[1][0] < 0.35,
+            "S should be on the left: {:?}",
+            centers[1]
+        );
+        assert!(
+            centers[2][0] > 0.65,
+            "Jump should be on the right: {:?}",
+            centers[2]
+        );
+        assert!(
+            centers[3][0] > 0.65,
+            "Attack should be on the right: {:?}",
+            centers[3]
+        );
         assert!(centers[0][1] < centers[1][1], "W must sit above S");
         assert!(centers[3][1] < centers[2][1], "Attack must sit above Jump");
         // The spread fallback would put everything at 0.28/0.72 on a fixed
@@ -3014,11 +3082,25 @@ mod tests {
                 );
             }
         }
-        assert_eq!(imported.meta.distinct, 4, "metadata must report 4 distinct slots");
+        assert_eq!(
+            imported.meta.distinct, 4,
+            "metadata must report 4 distinct slots"
+        );
         // Labels come from `text.default`, not from a string `text`.
-        let keys: Vec<&str> = imported.settings.custom_buttons.iter().map(|b| b.key.as_str()).collect();
-        assert!(keys.iter().any(|k| k.contains('w')), "GLFW_KEY_W must map: {keys:?}");
-        assert!(keys.iter().any(|k| k.contains("attack")), "mouse-left must map: {keys:?}");
+        let keys: Vec<&str> = imported
+            .settings
+            .custom_buttons
+            .iter()
+            .map(|b| b.key.as_str())
+            .collect();
+        assert!(
+            keys.iter().any(|k| k.contains('w')),
+            "GLFW_KEY_W must map: {keys:?}"
+        );
+        assert!(
+            keys.iter().any(|k| k.contains("attack")),
+            "mouse-left must map: {keys:?}"
+        );
     }
 
     /// Unknown launcher schemas must still place buttons by magnitude rather
@@ -3042,7 +3124,8 @@ mod tests {
         let imported = import_bytes(&serde_json::to_vec(&odd).unwrap(), "odd.json").unwrap();
         assert_eq!(imported.meta.buttons, 4);
         assert_eq!(
-            imported.meta.distinct, 4,
+            imported.meta.distinct,
+            4,
             "every odd-shaped button needs its own slot, got {:?}",
             imported
                 .settings
@@ -3068,8 +3151,7 @@ mod tests {
                   "dynamicX": "10.0", "dynamicY": "70.0" },
             ],
         });
-        let imported =
-            import_bytes(&serde_json::to_vec(&pojav).unwrap(), "menu-vis.json").unwrap();
+        let imported = import_bytes(&serde_json::to_vec(&pojav).unwrap(), "menu-vis.json").unwrap();
         assert_eq!(imported.settings.custom_buttons.len(), 2);
         for b in &imported.settings.custom_buttons {
             assert!(b.in_menu, "{} was hidden on menu screens", b.key);
@@ -3109,8 +3191,7 @@ mod tests {
                   "dynamicX": "10.0", "dynamicY": "90.0" },
             ],
         });
-        let imported =
-            import_bytes(&serde_json::to_vec(&pojav).unwrap(), "unmapped.json").unwrap();
+        let imported = import_bytes(&serde_json::to_vec(&pojav).unwrap(), "unmapped.json").unwrap();
         let kept = &imported.settings.custom_buttons;
         assert_eq!(kept.len(), 2, "only the empty entry should be dropped");
         assert!(kept.iter().all(|b| b.key == "key.keyboard.unknown"));
@@ -3118,9 +3199,10 @@ mod tests {
         assert_eq!(kept[1].label.as_deref(), Some("Sneak"));
         // The placeholder token survives sanitize, so the row is still there
         // after the import is applied.
-        assert!(kept
-            .iter()
-            .all(|b| crate::touch::CustomButton::valid_token(&b.key)));
+        assert!(
+            kept.iter()
+                .all(|b| crate::touch::CustomButton::valid_token(&b.key))
+        );
     }
 
     #[test]

@@ -624,8 +624,22 @@ impl WorldAtlasState {
         let map_w = (w - 24.0).max(160.0);
         let map_h = (h - 68.0).max(90.0);
 
-        batch.fill(atlas, map_x - 1.0, map_y - 1.0, map_w + 2.0, map_h + 2.0, hud::rgba(214, 42, 62, 220));
-        batch.fill(atlas, map_x, map_y, map_w, map_h, hud::rgba(10, 13, 20, 244));
+        batch.fill(
+            atlas,
+            map_x - 1.0,
+            map_y - 1.0,
+            map_w + 2.0,
+            map_h + 2.0,
+            hud::rgba(214, 42, 62, 220),
+        );
+        batch.fill(
+            atlas,
+            map_x,
+            map_y,
+            map_w,
+            map_h,
+            hud::rgba(10, 13, 20, 244),
+        );
 
         let cx_scr = map_x + map_w * 0.5;
         let cy_scr = map_y + map_h * 0.5;
@@ -659,8 +673,10 @@ impl WorldAtlasState {
                             let idx = sub_z * 4 + sub_x;
                             let px = (sx0 + sub_x as f32 * cell_px).max(map_x);
                             let py = (sy0 + sub_z as f32 * cell_px).max(map_y);
-                            let pw = ((sx0 + (sub_x + 1) as f32 * cell_px).min(map_x + map_w) - px).max(0.0);
-                            let ph = ((sy0 + (sub_z + 1) as f32 * cell_px).min(map_y + map_h) - py).max(0.0);
+                            let pw = ((sx0 + (sub_x + 1) as f32 * cell_px).min(map_x + map_w) - px)
+                                .max(0.0);
+                            let ph = ((sy0 + (sub_z + 1) as f32 * cell_px).min(map_y + map_h) - py)
+                                .max(0.0);
                             if pw <= 0.1 || ph <= 0.1 {
                                 continue;
                             }
@@ -679,10 +695,12 @@ impl WorldAtlasState {
                                     c[2] = (i32::from(c[2]) + i32::from(slope)).clamp(8, 255) as u8;
                                 }
                                 AtlasViewMode::HeightRelief => {
-                                    let norm = ((h_val + 64).clamp(0, 256) as f32 / 256.0).clamp(0.0, 1.0);
+                                    let norm =
+                                        ((h_val + 64).clamp(0, 256) as f32 / 256.0).clamp(0.0, 1.0);
                                     c = [
                                         (38.0 + norm * 205.0) as u8,
-                                        (84.0 + (1.0 - (norm - 0.45).abs() * 1.8).max(0.0) * 150.0) as u8,
+                                        (84.0 + (1.0 - (norm - 0.45).abs() * 1.8).max(0.0) * 150.0)
+                                            as u8,
                                         (168.0 - norm * 120.0).max(28.0) as u8,
                                     ];
                                 }
@@ -704,7 +722,8 @@ impl WorldAtlasState {
                             batch.fill(atlas, px, py, pw, ph, hud::rgba(c[0], c[1], c[2], 255));
                         }
                     }
-                } else if cfg.atlas_mode == AtlasViewMode::SlimeChunks && is_slime_chunk(tcx, tcz, 0)
+                } else if cfg.atlas_mode == AtlasViewMode::SlimeChunks
+                    && is_slime_chunk(tcx, tcz, 0)
                 {
                     let px = sx0.max(map_x);
                     let py = sy0.max(map_y);
@@ -728,10 +747,28 @@ impl WorldAtlasState {
         for (name, pos, col) in waypoints {
             let wx = cx_scr + (pos[0] as f32 - self.pan_x) * self.zoom;
             let wz = cy_scr + (pos[2] as f32 - self.pan_z) * self.zoom;
-            if wx >= map_x + 4.0 && wx <= map_x + map_w - 4.0 && wz >= map_y + 4.0 && wz <= map_y + map_h - 4.0 {
+            if wx >= map_x + 4.0
+                && wx <= map_x + map_w - 4.0
+                && wz >= map_y + 4.0
+                && wz <= map_y + map_h - 4.0
+            {
                 batch.fill(atlas, wx - 3.5, wz - 3.5, 7.0, 7.0, hud::rgba(0, 0, 0, 220));
-                batch.fill(atlas, wx - 2.5, wz - 2.5, 5.0, 5.0, hud::rgba(col[0], col[1], col[2], 255));
-                batch.text(atlas, name, wx + 5.0, wz - 4.0, hud::rgba(255, 255, 255, 240), true);
+                batch.fill(
+                    atlas,
+                    wx - 2.5,
+                    wz - 2.5,
+                    5.0,
+                    5.0,
+                    hud::rgba(col[0], col[1], col[2], 255),
+                );
+                batch.text(
+                    atlas,
+                    name,
+                    wx + 5.0,
+                    wz - 4.0,
+                    hud::rgba(255, 255, 255, 240),
+                    true,
+                );
             }
         }
 
@@ -739,8 +776,22 @@ impl WorldAtlasState {
         let px = cx_scr + (self.player_pos[0] - self.pan_x) * self.zoom;
         let pz = cy_scr + (self.player_pos[2] - self.pan_z) * self.zoom;
         if px >= map_x && px <= map_x + map_w && pz >= map_y && pz <= map_y + map_h {
-            batch.fill(atlas, px - 4.0, pz - 4.0, 8.0, 8.0, hud::rgba(255, 42, 68, 255));
-            batch.fill(atlas, px - 2.0, pz - 2.0, 4.0, 4.0, hud::rgba(255, 255, 255, 255));
+            batch.fill(
+                atlas,
+                px - 4.0,
+                pz - 4.0,
+                8.0,
+                8.0,
+                hud::rgba(255, 42, 68, 255),
+            );
+            batch.fill(
+                atlas,
+                px - 2.0,
+                pz - 2.0,
+                4.0,
+                4.0,
+                hud::rgba(255, 255, 255, 255),
+            );
         }
 
         // Top HUD status bar inside Atlas
@@ -772,7 +823,10 @@ impl WorldAtlasState {
 
         // Bottom mini toolbar buttons (`Mode`, `Zoom -`, `Zoom +`, `Center`, `+ Pin Center`)
         let btn_y = map_y + map_h + 5.0;
-        for (i, lbl) in ["Mode", "Zoom -", "Zoom +", "Center", "+ Pin WP"].iter().enumerate() {
+        for (i, lbl) in ["Mode", "Zoom -", "Zoom +", "Center", "+ Pin WP"]
+            .iter()
+            .enumerate()
+        {
             let bx = map_x + i as f32 * 64.0;
             batch.fill(atlas, bx, btn_y, 60.0, 18.0, hud::rgba(32, 36, 52, 235));
             batch.fill(atlas, bx, btn_y, 60.0, 1.0, hud::rgba(218, 48, 68, 220));
@@ -908,19 +962,39 @@ pub fn preset_blueprint_blocks(preset: BlueprintPreset) -> Vec<BlueprintBlock> {
                         let edge = x == 0 || x == 6 || z == 0 || z == 6;
                         let corner = (x == 0 || x == 6) && (z == 0 || z == 6);
                         if y == 0 {
-                            out.push(BlueprintBlock { rel: [x - 3, y, z - 3], block_key: "cobblestone", color: [132, 136, 142] });
+                            out.push(BlueprintBlock {
+                                rel: [x - 3, y, z - 3],
+                                block_key: "cobblestone",
+                                color: [132, 136, 142],
+                            });
                         } else if y == 4 {
-                            out.push(BlueprintBlock { rel: [x - 3, y, z - 3], block_key: "oak_stairs", color: [178, 138, 82] });
+                            out.push(BlueprintBlock {
+                                rel: [x - 3, y, z - 3],
+                                block_key: "oak_stairs",
+                                color: [178, 138, 82],
+                            });
                         } else if corner {
-                            out.push(BlueprintBlock { rel: [x - 3, y, z - 3], block_key: "oak_log", color: [112, 84, 48] });
+                            out.push(BlueprintBlock {
+                                rel: [x - 3, y, z - 3],
+                                block_key: "oak_log",
+                                color: [112, 84, 48],
+                            });
                         } else if edge {
                             if z == 0 && x == 3 && (y == 1 || y == 2) {
                                 continue; // Doorway
                             }
                             if y == 2 && (x == 3 || z == 3) {
-                                out.push(BlueprintBlock { rel: [x - 3, y, z - 3], block_key: "glass_pane", color: [158, 228, 255] });
+                                out.push(BlueprintBlock {
+                                    rel: [x - 3, y, z - 3],
+                                    block_key: "glass_pane",
+                                    color: [158, 228, 255],
+                                });
                             } else {
-                                out.push(BlueprintBlock { rel: [x - 3, y, z - 3], block_key: "oak_planks", color: [192, 152, 92] });
+                                out.push(BlueprintBlock {
+                                    rel: [x - 3, y, z - 3],
+                                    block_key: "oak_planks",
+                                    color: [192, 152, 92],
+                                });
                             }
                         }
                     }
@@ -933,11 +1007,23 @@ pub fn preset_blueprint_blocks(preset: BlueprintPreset) -> Vec<BlueprintBlock> {
                     for x in -2i32..=2 {
                         let edge = x.abs() == 2 || z.abs() == 2;
                         if y == 0 || y == 7 {
-                            out.push(BlueprintBlock { rel: [x, y, z], block_key: "stone_bricks", color: [148, 152, 158] });
+                            out.push(BlueprintBlock {
+                                rel: [x, y, z],
+                                block_key: "stone_bricks",
+                                color: [148, 152, 158],
+                            });
                         } else if y == 8 && edge && ((x + z) & 1 == 0) {
-                            out.push(BlueprintBlock { rel: [x, y, z], block_key: "stone_brick_wall", color: [168, 172, 178] });
+                            out.push(BlueprintBlock {
+                                rel: [x, y, z],
+                                block_key: "stone_brick_wall",
+                                color: [168, 172, 178],
+                            });
                         } else if y < 7 && edge && !(z == -2 && x == 0 && y <= 2) {
-                            out.push(BlueprintBlock { rel: [x, y, z], block_key: "stone_bricks", color: [142, 146, 154] });
+                            out.push(BlueprintBlock {
+                                rel: [x, y, z],
+                                block_key: "stone_bricks",
+                                color: [142, 146, 154],
+                            });
                         }
                     }
                 }
@@ -947,10 +1033,22 @@ pub fn preset_blueprint_blocks(preset: BlueprintPreset) -> Vec<BlueprintBlock> {
             for z in -4i32..=4 {
                 for x in -4i32..=4 {
                     if x == 0 && z == 0 {
-                        out.push(BlueprintBlock { rel: [x, 0, z], block_key: "water", color: [52, 148, 248] });
+                        out.push(BlueprintBlock {
+                            rel: [x, 0, z],
+                            block_key: "water",
+                            color: [52, 148, 248],
+                        });
                     } else {
-                        out.push(BlueprintBlock { rel: [x, 0, z], block_key: "farmland", color: [128, 86, 52] });
-                        out.push(BlueprintBlock { rel: [x, 1, z], block_key: "wheat", color: [218, 198, 72] });
+                        out.push(BlueprintBlock {
+                            rel: [x, 0, z],
+                            block_key: "farmland",
+                            color: [128, 86, 52],
+                        });
+                        out.push(BlueprintBlock {
+                            rel: [x, 1, z],
+                            block_key: "wheat",
+                            color: [218, 198, 72],
+                        });
                     }
                 }
             }
@@ -959,7 +1057,11 @@ pub fn preset_blueprint_blocks(preset: BlueprintPreset) -> Vec<BlueprintBlock> {
             for y in 0i32..5 {
                 for x in -1i32..=2 {
                     if y == 0 || y == 4 || x == -1 || x == 2 {
-                        out.push(BlueprintBlock { rel: [x, y, 0], block_key: "obsidian", color: [68, 38, 108] });
+                        out.push(BlueprintBlock {
+                            rel: [x, y, 0],
+                            block_key: "obsidian",
+                            color: [68, 38, 108],
+                        });
                     }
                 }
             }
@@ -970,9 +1072,17 @@ pub fn preset_blueprint_blocks(preset: BlueprintPreset) -> Vec<BlueprintBlock> {
                     if x.abs() <= 1 && z.abs() <= 1 {
                         continue; // Drop chute
                     }
-                    out.push(BlueprintBlock { rel: [x, 0, z], block_key: "deepslate_tiles", color: [78, 82, 92] });
+                    out.push(BlueprintBlock {
+                        rel: [x, 0, z],
+                        block_key: "deepslate_tiles",
+                        color: [78, 82, 92],
+                    });
                     if x.abs() == 4 || z.abs() == 4 {
-                        out.push(BlueprintBlock { rel: [x, 1, z], block_key: "tinted_glass", color: [118, 92, 142] });
+                        out.push(BlueprintBlock {
+                            rel: [x, 1, z],
+                            block_key: "tinted_glass",
+                            color: [118, 92, 142],
+                        });
                     }
                 }
             }

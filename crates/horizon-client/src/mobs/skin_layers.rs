@@ -143,7 +143,11 @@ fn extrude_polygon(
                 }
                 let normal = normal.normalize_or_zero().to_array();
                 let uv = (uc, vc);
-                out.push(quad([s0, s1, s1 + lift, s0 + lift], [uv, uv, uv, uv], normal));
+                out.push(quad(
+                    [s0, s1, s1 + lift, s0 + lift],
+                    [uv, uv, uv, uv],
+                    normal,
+                ));
             }
         }
     }

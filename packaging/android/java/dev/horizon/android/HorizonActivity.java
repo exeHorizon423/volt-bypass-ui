@@ -72,6 +72,37 @@ public final class HorizonActivity extends android.app.NativeActivity {
         setIntent(intent);
     }
 
+    /** Voice Chat's microphone permission: asks for it, or, once granted,
+     *  opens this app's settings page so it can be taken back. */
+    public void requestMicrophone() {
+        runOnUiThread(() -> {
+            if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)
+                    == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                openAppSettings();
+            } else {
+                requestPermissions(
+                        new String[] {android.Manifest.permission.RECORD_AUDIO}, 4102);
+            }
+        });
+    }
+
+    private void openAppSettings() {
+        startActivity(new android.content.Intent(
+                android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                android.net.Uri.fromParts("package", getPackageName(), null)));
+    }
+
+    @Override public void onRequestPermissionsResult(
+            int request, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(request, permissions, results);
+        if (request != 4102 || results.length == 0) return;
+        boolean granted = results[0] == android.content.pm.PackageManager.PERMISSION_GRANTED;
+        android.widget.Toast.makeText(this,
+                granted ? "Microphone allowed"
+                        : "Microphone denied. You can allow it in App info > Permissions.",
+                android.widget.Toast.LENGTH_LONG).show();
+    }
+
     /** Installs a downloaded update. The APK is copied into a PackageInstaller
      *  session and committed; Android shows its own "update this app?" dialog,
      *  so the player is never asked to trust a browser download. */

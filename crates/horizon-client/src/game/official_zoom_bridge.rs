@@ -1,12 +1,19 @@
 //! Android integration of the bundled official Horizon Zoom source.
 //! Hook-point definitions stay untouched so external mixins remain hookable.
-use super::{Game, native_hooks::{NativeMod, NativeZoom}};
+use super::{
+    Game,
+    native_hooks::{NativeMod, NativeZoom},
+};
 
 #[cfg(target_os = "android")]
 impl Game<'_> {
     fn bundled_zoom_active(&self) -> bool {
         use super::official_zoom as zoom;
-        self.settings.mods.installed.iter().any(|m| m.id == zoom::ID && m.native.is_some())
+        self.settings
+            .mods
+            .installed
+            .iter()
+            .any(|m| m.id == zoom::ID && m.native.is_some())
             && self.native_on(zoom::ID)
     }
     pub(super) fn bundled_zoom_list(&self, mods: &mut Vec<NativeMod>) {
@@ -18,21 +25,32 @@ impl Game<'_> {
             .parent()
             .map(horizon_client::mod_list::ModList::load)
             .unwrap_or_default();
-        if Self::options_path().parent().is_some_and(horizon_client::bundled_native::zoom_installed)
+        if Self::options_path()
+            .parent()
+            .is_some_and(horizon_client::bundled_native::zoom_installed)
             && on.enabled.contains(zoom::ID)
             && !mods.iter().any(|m| m.id == zoom::ID)
         {
             mods.push(NativeMod {
-                id: zoom::ID.into(), title: format!("Horizon Zoom {}", zoom::VERSION),
+                id: zoom::ID.into(),
+                title: format!("Horizon Zoom {}", zoom::VERSION),
                 description: zoom::DESCRIPTION.into(),
-                keys: vec![[zoom::KEY.into(), "Zoom key".into(), zoom::DEFAULT_KEY.into()]],
+                keys: vec![[
+                    zoom::KEY.into(),
+                    "Zoom key".into(),
+                    zoom::DEFAULT_KEY.into(),
+                ]],
             });
         }
     }
     pub(super) fn bundled_zoom_key(&mut self, key: &str, pressed: bool) {
         use super::official_zoom as zoom;
-        if !self.bundled_zoom_active() && (pressed || zoom::view().is_none()) { return; }
-        if key != self.native_mod_key(zoom::ID, zoom::KEY, zoom::DEFAULT_KEY) { return; }
+        if !self.bundled_zoom_active() && (pressed || zoom::view().is_none()) {
+            return;
+        }
+        if key != self.native_mod_key(zoom::ID, zoom::KEY, zoom::DEFAULT_KEY) {
+            return;
+        }
         let playing = self.native_playing();
         let game = &*self;
         zoom::key(playing, pressed, |name| game.native_setting(zoom::ID, name));
@@ -43,9 +61,16 @@ impl Game<'_> {
         }
     }
     pub(super) fn bundled_zoom_view(&self, result: &mut Option<NativeZoom>) {
-        if result.is_none() && self.bundled_zoom_active()
+        if result.is_none()
+            && self.bundled_zoom_active()
             && let Some((factor, smooth, turn)) = super::official_zoom::view()
-        { *result = Some(NativeZoom { factor, smooth, turn }); }
+        {
+            *result = Some(NativeZoom {
+                factor,
+                smooth,
+                turn,
+            });
+        }
     }
     pub(super) fn bundled_zoom_settings(&self, id: &str, buttons: &mut Vec<String>) {
         use super::official_zoom as zoom;
@@ -59,7 +84,9 @@ impl Game<'_> {
             let mut settings = zoom::settings(|key| self.native_setting(zoom::ID, key));
             settings.click(button);
             zoom::set_settings(settings);
-            for (key, value) in settings.stored() { self.native_set_setting(zoom::ID, key, &value); }
+            for (key, value) in settings.stored() {
+                self.native_set_setting(zoom::ID, key, &value);
+            }
         }
     }
 }

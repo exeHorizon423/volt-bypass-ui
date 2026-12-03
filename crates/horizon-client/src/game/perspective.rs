@@ -262,7 +262,9 @@ impl Game<'_> {
             match self.camera_type {
                 CameraType::FirstPerson => horizon_client::camera::CameraType::FirstPerson,
                 CameraType::ThirdPersonBack => horizon_client::camera::CameraType::ThirdPersonBack,
-                CameraType::ThirdPersonFront => horizon_client::camera::CameraType::ThirdPersonFront,
+                CameraType::ThirdPersonFront => {
+                    horizon_client::camera::CameraType::ThirdPersonFront
+                }
             }
         };
         let context = CollisionContext::for_entity(

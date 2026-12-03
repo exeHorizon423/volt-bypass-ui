@@ -379,6 +379,11 @@ impl Game<'_> {
                         self.dragging = false;
                     }
                 }
+                Event::Voice(cmd) => self.voice.command(&cmd),
+                Event::RequestMicrophone => {
+                    #[cfg(target_os = "android")]
+                    crate::platform::request_microphone();
+                }
                 Event::Close if self.ui.options.resource_error.is_some() => {}
                 Event::Close => {
                     self.settings.save(&Self::options_path());
@@ -624,10 +629,10 @@ impl Game<'_> {
         } else {
             "-"
         };
-        let battery = self
-            .settings
-            .horizon
-            .battery_limit(limit, self.title.is_none(), self.focused);
+        let battery =
+            self.settings
+                .horizon
+                .battery_limit(limit, self.title.is_none(), self.focused);
         if battery < limit {
             reason = "BATTERY";
         }

@@ -981,6 +981,7 @@ impl Game<'_> {
 
     /// Disconnect and return to the multiplayer screen (DisconnectedScreen).
     pub(super) fn leave_server(&mut self, reason: Option<String>) -> Result<()> {
+        self.voice.disconnect();
         if reason.is_none() && self.integrated.as_ref().is_some_and(|s| !s.stopped()) {
             return self.begin_closing_save(false);
         }
@@ -1602,10 +1603,7 @@ impl Game<'_> {
         // handle them now (in their own order) so a command never looks
         // seconds slow behind a chunk burst. Signed player chat keeps its
         // place: its signature chain and sender info must stay in order.
-        if events
-            .iter()
-            .any(|item| matches!(item, Received::Chunk(_)))
-        {
+        if events.iter().any(|item| matches!(item, Received::Chunk(_))) {
             let mut fast = Vec::new();
             let mut i = 0;
             while i < events.len() {
@@ -2850,6 +2848,10 @@ impl Game<'_> {
             // A native mod's server half to its client half.
             C::CustomPayload(p) if p.channel == horizon_protocol::mod_net::CHANNEL => {
                 self.remote_native_net(&p.data);
+            }
+            C::CustomPayload(p) if p.channel == horizon_client::voice::CHANNEL => {
+                let host = self.voice_server_host();
+                self.voice.on_control(&p.data, &host);
             }
             C::CustomPayload(p) if p.channel == horizon_client::skins::VOLT_SKIN_CHANNEL => {
                 if let Some((uuid, skin, cape)) =
@@ -4147,7 +4149,12 @@ impl Game<'_> {
                 let menu = self
                     .remote
                     .as_ref()
-                    .and_then(|r| r.builtin.get("minecraft:menu")?.name(p.menu).map(str::to_owned))
+                    .and_then(|r| {
+                        r.builtin
+                            .get("minecraft:menu")?
+                            .name(p.menu)
+                            .map(str::to_owned)
+                    })
                     .unwrap_or_else(|| format!("menu#{}", p.menu));
                 self.trace_join(format!("screen {menu}"));
                 self.remote_open_screen(p);
@@ -4769,9 +4776,11 @@ impl Game<'_> {
             // on offline-mode servers CustomSkinLoader / Ely.by unsigned lookups are also permitted.
             let skin = {
                 let mut downloads = self.skin_downloads.borrow_mut();
-                horizon_client::skins::lookup(&textures, online_mode && uuid != local, |kind, url| {
-                    downloads.state(kind, url)
-                })
+                horizon_client::skins::lookup(
+                    &textures,
+                    online_mode && uuid != local,
+                    |kind, url| downloads.state(kind, url),
+                )
             };
             if let Some(skin) = skin {
                 if textures.slim {
@@ -5308,7 +5317,9 @@ impl Game<'_> {
         if self.player.is_none() {
             return;
         }
-        let Some(r) = self.remote.as_mut() else { return };
+        let Some(r) = self.remote.as_mut() else {
+            return;
+        };
         let Some(rp) = r.replay.as_mut() else { return };
         let control = rp.control.clone();
         let t = control.time_ms.load(Relaxed);
@@ -5426,7 +5437,8 @@ impl Game<'_> {
                 // from the recorded player list.
                 if let Some(r) = self.remote.as_mut() {
                     r.level_players.insert(REPLAY_BODY_ID, profile.0);
-                    r.level_player_names.insert(REPLAY_BODY_ID, profile.1.clone());
+                    r.level_player_names
+                        .insert(REPLAY_BODY_ID, profile.1.clone());
                 }
                 self.spawn_entity(REPLAY_BODY_ID, "minecraft:player", p, [yaw, pitch, yaw]);
                 if let Some(r) = self.remote.as_mut()
@@ -5451,8 +5463,7 @@ impl Game<'_> {
                 let dy = 4.0 * pr.sin() + 1.6;
                 let horiz = (4.0 * pr.cos()).abs().max(0.001);
                 self.yaw = yaw;
-                self.pitch = ((dy / (horiz * horiz + dy * dy).sqrt()).asin().to_degrees()
-                    as f32)
+                self.pitch = ((dy / (horiz * horiz + dy * dy).sqrt()).asin().to_degrees() as f32)
                     .clamp(-89.0, 89.0);
             }
             // From here the recorded poses move the body through
@@ -5619,6 +5630,7 @@ impl Game<'_> {
         self.tick_remote_level()?;
         // Client mods tick on any server, single player's own included.
         self.tick_mods();
+        self.tick_voice();
         self.native_net.to_server = 0;
         self.native_tick();
         // Minecraft.tick sends this even when the player cannot tick yet,

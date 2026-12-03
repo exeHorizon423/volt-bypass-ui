@@ -73,9 +73,9 @@ impl AuthSession {
         if user_type.is_some_and(|t| t != "msa" && t != "ely") {
             return Err("the session is not a supported account session".into());
         }
-        let join_url = field("join_url")
-            .map(str::to_owned)
-            .or_else(|| (user_type == Some("ely")).then(|| "https://authserver.ely.by/session/join".into()));
+        let join_url = field("join_url").map(str::to_owned).or_else(|| {
+            (user_type == Some("ely")).then(|| "https://authserver.ely.by/session/join".into())
+        });
         Ok(Self {
             name: name.to_owned(),
             uuid,

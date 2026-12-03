@@ -628,8 +628,7 @@ impl TouchControls {
             // The Mouse Settings page scales the ring and fades it, so a player
             // can make the cursor easier to see (or get it out of the way).
             let radius = self.settings.circle_size / 2.0 * self.settings.pointer_scale;
-            let alpha =
-                |base: u8| ((f32::from(base) * self.settings.pointer_opacity) as u8).max(8);
+            let alpha = |base: u8| ((f32::from(base) * self.settings.pointer_opacity) as u8).max(8);
             // Mouse Settings > Cursor style: a ring, a dot, a cross, or nothing
             // at all, so the pointer can be as loud or as quiet as the player
             // wants on a small screen.
@@ -645,9 +644,14 @@ impl TouchControls {
                     for (dx, dy) in [(1.0, 0.0), (-1.0, 0.0), (0.0, 1.0), (0.0, -1.0)] {
                         let (x0, y0) = (center[0] + dx * gap, center[1] + dy * gap);
                         let (x1, y1) = (center[0] + dx * arm, center[1] + dy * arm);
-                        b.fill(a, x0.min(x1), y0.min(y1) - 0.5,
-                            (x1 - x0).abs().max(1.0), (y1 - y0).abs().max(1.0),
-                            rgba(255, 255, 255, alpha(210)));
+                        b.fill(
+                            a,
+                            x0.min(x1),
+                            y0.min(y1) - 0.5,
+                            (x1 - x0).abs().max(1.0),
+                            (y1 - y0).abs().max(1.0),
+                            rgba(255, 255, 255, alpha(210)),
+                        );
                     }
                 }
                 3 => {}
@@ -1279,7 +1283,10 @@ mod tests {
 
         settings.sensitivity_horizontal = 2.0;
         let wide = camera_delta(drag, w, h, &settings);
-        assert!((wide[0] - base[0] * 2.0).abs() < 0.0001, "horizontal doubles");
+        assert!(
+            (wide[0] - base[0] * 2.0).abs() < 0.0001,
+            "horizontal doubles"
+        );
         assert!((wide[1] - base[1]).abs() < 0.0001, "vertical untouched");
         settings.sensitivity_horizontal = 1.0;
 
@@ -1563,7 +1570,10 @@ mod tests {
 
         t.update(9, attack, false, false);
         let slid = t.poll_state();
-        assert!(!slid.held(Button::South), "jump lets go as the thumb leaves");
+        assert!(
+            !slid.held(Button::South),
+            "jump lets go as the thumb leaves"
+        );
         assert_eq!(slid.triggers[1], 1.0, "attack takes the press");
 
         // Chat is not a held control: crossing it presses nothing.
@@ -1627,7 +1637,10 @@ mod tests {
         assert!(!t.visible(Control::Move));
         assert!(!t.visible(Control::Jump));
         assert!(!t.visible(Control::Debug));
-        assert!(!t.custom_visible(0), "in_game-only button hides on the title");
+        assert!(
+            !t.custom_visible(0),
+            "in_game-only button hides on the title"
+        );
         assert!(t.custom_visible(1), "in_menu button shows on the title");
         // The Volt Hub's "Show touch controls" switch still rules them all.
         t.controls_hidden = true;
@@ -2133,10 +2146,10 @@ mod tests {
         let mut touch = TouchControls::default();
         touch.settings.mode = Mode::Tap;
         assert!(!touch.crosshair());
-        touch.settings.custom_buttons.push(CustomButton::new(
-            "special:mouse_sec".into(),
-            0,
-        ));
+        touch
+            .settings
+            .custom_buttons
+            .push(CustomButton::new("special:mouse_sec".into(), 0));
         assert!(touch.has_custom_crosshair_controls());
         assert!(touch.crosshair());
         // Camera thumb resting on empty look area must NOT overwrite center aim!

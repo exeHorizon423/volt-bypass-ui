@@ -315,8 +315,7 @@ impl Game<'_> {
             if let Some(m) = self.stats.values.get(&format!("minecraft:{ty}")) {
                 for (k, v) in m {
                     if *v > 0 && !mobs.contains(k) {
-                        let name =
-                            Text::translate(&format!("entity.{}", k.replace(':', ".")), &[]);
+                        let name = Text::translate(&format!("entity.{}", k.replace(':', ".")), &[]);
                         if !q.is_empty()
                             && !k.to_lowercase().contains(&q)
                             && !name.plain().to_lowercase().contains(&q)

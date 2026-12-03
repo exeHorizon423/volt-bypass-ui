@@ -200,9 +200,7 @@ impl AndroidStreamHandle {
                                     stream = Some(s);
                                 }
                                 Err(e) => {
-                                    log::warn!(
-                                        "Horizon: could not reopen the audio output: {e}"
-                                    );
+                                    log::warn!("Horizon: could not reopen the audio output: {e}");
                                     worker_live.store(false, std::sync::atomic::Ordering::Release);
                                 }
                             }
@@ -758,7 +756,12 @@ fn open_device(
         };
         m.device_lost = false;
     }
-    Ok((stream, stream_cfg.sample_rate.0, stream_cfg.channels, format))
+    Ok((
+        stream,
+        stream_cfg.sample_rate.0,
+        stream_cfg.channels,
+        format,
+    ))
 }
 /// The name of the system's default output device.
 #[cfg(feature = "audio")]
@@ -1077,7 +1080,10 @@ impl Audio {
     fn volt_muffle_gain(&self, event: &str) -> f32 {
         if event.contains("portal") {
             self.volt_mufflers[0]
-        } else if event.contains("piston") || event.contains("dispenser") || event.contains("dropper") {
+        } else if event.contains("piston")
+            || event.contains("dispenser")
+            || event.contains("dropper")
+        {
             self.volt_mufflers[1]
         } else if event.contains("minecart") {
             self.volt_mufflers[2]
